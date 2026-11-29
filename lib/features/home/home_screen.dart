@@ -646,14 +646,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             style: TextStyle(fontSize: 13, color: c.onSurfaceVariant, height: 1.5),
                           ),
                           const SizedBox(height: 8),
-                          Row(
+                          Wrap(
+                            spacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: <Widget>[
                               FilledButton(
                                 key: const Key('home-weekly-reset-start'),
                                 onPressed: () => _open('/weekly-reset?week=${dateKey(_resetWeek!)}'),
                                 child: Text(context.tr('wkHomeStart')),
                               ),
-                              const SizedBox(width: 8),
                               TextButton(
                                 key: const Key('home-weekly-reset-hide'),
                                 onPressed: _hideWeeklyOffer,
@@ -683,14 +684,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             style: TextStyle(fontSize: 13, color: c.onSurfaceVariant, height: 1.5),
                           ),
                           const SizedBox(height: 8),
-                          Row(
+                          Wrap(
+                            spacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: <Widget>[
                               FilledButton(
                                 key: const Key('home-usage-yes'),
                                 onPressed: () => _answerUsage(true),
                                 child: Text(context.tr('ucYes')),
                               ),
-                              const SizedBox(width: 8),
                               TextButton(
                                 key: const Key('home-usage-no'),
                                 onPressed: () => _answerUsage(false),
