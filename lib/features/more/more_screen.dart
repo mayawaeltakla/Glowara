@@ -3,6 +3,7 @@ library glowara.feature.more;
 
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
+import 'package:glowara/core/services/assistant_client.dart';
 import 'package:glowara/core/state/app_state.dart';
 import 'package:glowara/core/theme/app_theme.dart';
 import 'package:glowara/core/widgets/glow_widgets.dart';
@@ -36,6 +37,13 @@ class MoreScreen extends StatelessWidget {
         subtitle: context.tr('dbSubtitle'),
         route: '/dashboard',
       ),
+      if (AssistantClient.available)
+        _MoreEntry(
+          icon: Icons.auto_awesome_outlined,
+          title: context.tr('asTitle'),
+          subtitle: context.tr('asSubtitle'),
+          route: '/assistant',
+        ),
       _MoreEntry(
         icon: Icons.insights_outlined,
         title: context.tr('inTitle'),
