@@ -214,14 +214,18 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     _save();
                   },
                 ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: _hanafi,
-                  onChanged: (v) {
-                    setState(() => _hanafi = v);
-                    _save();
-                  },
-                  title: Text(context.tr('ptHanafi')),
+                Row(
+                  children: <Widget>[
+                    Expanded(child: Text(context.tr('ptHanafi'))),
+                    Switch(
+                      key: const Key('pt-hanafi'),
+                      value: _hanafi,
+                      onChanged: (v) {
+                        setState(() => _hanafi = v);
+                        _save();
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),
