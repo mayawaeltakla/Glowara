@@ -1,9 +1,11 @@
 /// مواقيت الصلاة واتجاه القبلة والتاريخ الهجري (حساب محلي دون إنترنت).
 library glowara.feature.worship.prayer_times_screen;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/services/prayer_service.dart';
 import 'package:glowara/core/state/app_state.dart';
 import 'package:glowara/core/theme/app_theme.dart';
@@ -12,7 +14,10 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 
 class PrayerTimesScreen extends StatefulWidget {
-  const PrayerTimesScreen({super.key});
+  const PrayerTimesScreen({super.key, this.now});
+
+  /// للاختبار: وقت ثابت بدل الساعة الحقيقية (ولا يُشغَّل المؤقّت).
+  final DateTime? now;
 
   @override
   State<PrayerTimesScreen> createState() => _PrayerTimesScreenState();
@@ -23,14 +28,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   String _cityId = kDefaultPrayerCity;
   String _method = kDefaultPrayerMethod;
   bool _hanafi = false;
+  Timer? _tick;
 
-  static const Map<String, String> _names = <String, String>{
-    'fajr': 'الفجر',
-    'sunrise': 'الشروق',
-    'dhuhr': 'الظهر',
-    'asr': 'العصر',
-    'maghrib': 'المغرب',
-    'isha': 'العشاء',
+  static const Map<String, String> _nameKeys = <String, String>{
+    'fajr': 'ptFajr',
+    'sunrise': 'ptSunrise',
+    'dhuhr': 'ptDhuhr',
+    'asr': 'ptAsr',
+    'maghrib': 'ptMaghrib',
+    'isha': 'ptIsha',
   };
 
   @override
@@ -39,7 +45,19 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     if (!_loaded) {
       _loaded = true;
       _load();
+      // تحديث العدّ التنازلي كل نصف دقيقة (لا مؤقّت مع وقت ثابت في الاختبار).
+      if (widget.now == null) {
+        _tick = Timer.periodic(const Duration(seconds: 30), (_) {
+          if (mounted) setState(() {});
+        });
+      }
     }
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -65,11 +83,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     await state.setReminders(state.reminders);
   }
 
-  String _hijriText() {
+  String _hijriText(String locale) {
     try {
-      HijriCalendar.setLocal('ar');
+      HijriCalendar.setLocal(locale == 'ar' ? 'ar' : 'en');
       final h = HijriCalendar.now();
-      return '${h.hDay} ${h.longMonthName} ${h.hYear} هـ';
+      return locale == 'ar' ? '${h.hDay} ${h.longMonthName} ${h.hYear} هـ' : '${h.hDay} ${h.longMonthName} ${h.hYear} AH';
     } catch (_) {
       return '';
     }
@@ -78,34 +96,25 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.glowColors;
+    final locale = AppState.of(context).locale;
     final city = prayerCityById(_cityId);
-    final now = DateTime.now();
+    final now = widget.now ?? DateTime.now();
     PrayerDay? day;
+    NextPrayer? next;
     String? error;
     try {
       day = computePrayerDay(city: city, method: _method, hanafi: _hanafi, date: now);
+      next = nextPrayer(city: city, method: _method, hanafi: _hanafi, now: now);
     } catch (e) {
-      error = 'تعذّر حساب المواقيت.';
+      error = context.tr('ptError');
     }
-
-    // الصلاة القادمة (من الفجر إلى العشاء دون الشروق).
-    String? nextId;
-    Duration? untilNext;
-    if (day != null) {
-      for (final (id, t) in day.entries) {
-        if (id == 'sunrise') continue;
-        if (t.isAfter(now)) {
-          nextId = id;
-          untilNext = t.difference(now);
-          break;
-        }
-      }
-    }
-    final fmt = DateFormat('h:mm a', 'ar');
-    final hijri = _hijriText();
+    final nextId = next != null && !next.tomorrow ? next.id : null;
+    final untilNext = next?.time.difference(now);
+    final fmt = DateFormat('h:mm a', locale == 'ar' ? 'ar' : 'en');
+    final hijri = _hijriText(locale);
 
     return GlowPage(
-      title: 'مواقيت الصلاة',
+      title: context.tr('prayerTimes'),
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: <Widget>[
@@ -115,22 +124,21 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  DateFormat('EEEE d MMMM yyyy', 'ar').format(now),
+                  DateFormat('EEEE d MMMM yyyy', locale == 'ar' ? 'ar' : 'en').format(now),
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                 ),
                 if (hijri.isNotEmpty)
                   Text(hijri, style: const TextStyle(color: Colors.white70, fontSize: 13)),
                 const SizedBox(height: 12),
-                if (nextId != null && untilNext != null)
+                if (next != null && untilNext != null)
                   Text(
-                    'الصلاة القادمة: ${_names[nextId]} بعد '
-                    '${untilNext.inHours} س ${untilNext.inMinutes % 60} د',
+                    context
+                        .tr(next.tomorrow ? 'ptNextTomorrow' : 'ptNext')
+                        .replaceAll('{name}', context.tr(_nameKeys[next.id]!))
+                        .replaceAll('{h}', '${untilNext.inHours}')
+                        .replaceAll('{m}', '${untilNext.inMinutes % 60}'),
+                    key: const Key('pt-next'),
                     style: const TextStyle(color: Colors.white, fontSize: 15),
-                  )
-                else
-                  const Text(
-                    'انتهت صلوات اليوم. الفجر غدًا بإذن الله.',
-                    style: TextStyle(color: Colors.white, fontSize: 15),
                   ),
               ],
             ),
@@ -150,7 +158,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          _names[e.$1]!,
+                          context.tr(_nameKeys[e.$1]!),
                           style: TextStyle(
                             fontWeight: isNext ? FontWeight.w800 : FontWeight.w600,
                             color: c.onSurface,
@@ -176,15 +184,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('المدينة وطريقة الحساب',
+                Text(context.tr('ptCityMethod'),
                     style: TextStyle(fontWeight: FontWeight.w700, color: c.onSurface)),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
                   initialValue: _cityId,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'المدينة'),
+                  decoration: InputDecoration(labelText: context.tr('ptCity')),
                   items: kPrayerCities
-                      .map((x) => DropdownMenuItem<String>(value: x.id, child: Text(x.nameAr)))
+                      .map((x) => DropdownMenuItem<String>(value: x.id, child: Text(locale == 'ar' ? x.nameAr : x.nameEn)))
                       .toList(),
                   onChanged: (v) {
                     if (v == null) return;
@@ -196,9 +204,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 DropdownButtonFormField<String>(
                   initialValue: _method,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'طريقة الحساب'),
+                  decoration: InputDecoration(labelText: context.tr('ptMethod')),
                   items: kPrayerMethods.entries
-                      .map((x) => DropdownMenuItem<String>(value: x.key, child: Text(x.value)))
+                      .map((x) => DropdownMenuItem<String>(value: x.key, child: Text(context.tr('ptM_${x.key}'))))
                       .toList(),
                   onChanged: (v) {
                     if (v == null) return;
@@ -213,7 +221,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     setState(() => _hanafi = v);
                     _save();
                   },
-                  title: const Text('العصر على المذهب الحنفي'),
+                  title: Text(context.tr('ptHanafi')),
                 ),
               ],
             ),
@@ -232,16 +240,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text('اتجاه القبلة',
+                      Text(context.tr('ptQibla'),
                           style: TextStyle(fontWeight: FontWeight.w700, color: c.onSurface)),
                       const SizedBox(height: 4),
                       Text(
-                        '${qiblaDegrees(city).toStringAsFixed(0)}° من الشمال مع عقارب الساعة',
+                        context.tr('ptQiblaDeg').replaceAll('{d}', qiblaDegrees(city).toStringAsFixed(0)),
                         style: TextStyle(color: c.onSurface),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'وجّهي أعلى الهاتف نحو الشمال ثم دوري بهذه الزاوية. للتأكد استعملي بوصلة هاتفك.',
+                        context.tr('ptQiblaHow'),
                         style: TextStyle(fontSize: 11.5, color: c.onSurfaceVariant, height: 1.5),
                       ),
                     ],
@@ -252,7 +260,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            'تُحسب المواقيت على جهازك بلا إنترنت حسب المدينة المختارة، وقد تختلف دقائق قليلة عن مسجد حيّك أو التقويم المعتمد، فاعتمدي ما اعتدتِ عليه. التاريخ الهجري قد يختلف يومًا حسب رؤية الهلال.',
+            context.tr('ptNote'),
             style: TextStyle(fontSize: 11.5, color: c.onSurfaceVariant, height: 1.6),
           ),
         ],
