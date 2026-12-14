@@ -1,7 +1,6 @@
 /// لحظة غلوارا: سؤال لطيف، سطر واحد، وبطاقة تُشارَك. ما تكتبينه يبقى على جهازك.
 library glowara.feature.moment;
 
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
