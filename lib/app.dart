@@ -16,6 +16,7 @@ import 'package:glowara/features/calendar/tasks_screen.dart';
 import 'package:glowara/features/care/care_screen.dart';
 import 'package:glowara/features/corner/corner_entry_screen.dart';
 import 'package:glowara/features/corner/corner_screen.dart';
+import 'package:glowara/features/cycle/cycle_screen.dart';
 import 'package:glowara/features/dreams/dream_screen.dart';
 import 'package:glowara/features/dreams/dreams_screen.dart';
 import 'package:glowara/features/dashboard/dashboard_screen.dart';
@@ -122,6 +123,10 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/corner/entry/:id',
       builder: (context, state) => _Protected(child: CornerEntryScreen(entryId: state.pathParameters['id'] ?? 'new')),
+    ),
+    GoRoute(
+      path: '/cycle',
+      builder: (context, state) => const _Protected(child: CycleScreen()),
     ),
     GoRoute(
       path: '/dreams',
