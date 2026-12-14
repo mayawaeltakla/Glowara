@@ -25,7 +25,8 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(_app(entry.key));
-      // Content is in the tree and tappable from the first frame; the animation only fades it in.
+      await tester.pump(); // localization delegates load on the first frame
+      // Content is in the tree and tappable at once; the animation only fades it in.
       expect(find.byKey(const Key('welcome-wlPromise1')), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 800));
       expect(find.byKey(const Key('welcome-wlPromise2')), findsOneWidget);
