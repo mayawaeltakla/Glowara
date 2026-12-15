@@ -41,6 +41,7 @@ import 'package:glowara/features/study/subject_detail_screen.dart';
 import 'package:glowara/features/weekly_reset/weekly_reset_screen.dart';
 import 'package:glowara/features/worship/quran_reader_screen.dart';
 import 'package:glowara/features/worship/worship_screen.dart';
+import 'package:glowara/features/vision/vision_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// التطبيق الرئيسي.
@@ -122,6 +123,14 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/corner/entry/:id',
       builder: (context, state) => _Protected(child: CornerEntryScreen(entryId: state.pathParameters['id'] ?? 'new')),
+    ),
+    GoRoute(
+      path: '/vision',
+      builder: (context, state) => const _Protected(child: VisionScreen()),
+    ),
+    GoRoute(
+      path: '/vision/item/:id',
+      builder: (context, state) => _Protected(child: VisionItemScreen(itemId: state.pathParameters['id'] ?? 'new')),
     ),
     GoRoute(
       path: '/dreams',
