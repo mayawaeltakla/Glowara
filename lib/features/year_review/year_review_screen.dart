@@ -30,7 +30,6 @@ class _YearReviewScreenState extends State<YearReviewScreen> {
   late int _year;
   late int _thisYear;
   YearReview? _review;
-  Map<int, YearReview> _cache = const <int, YearReview>{};
   List<YearItem> _dreams = const <YearItem>[];
   List<YearItem> _books = const <YearItem>[];
   List<MapEntry<String, DateTime>> _ms = const <MapEntry<String, DateTime>>[];
@@ -138,8 +137,11 @@ class _YearReviewScreenState extends State<YearReviewScreen> {
                       icon: const Icon(Icons.copy_outlined),
                       label: Text(context.tr('yrCopy')),
                       onPressed: () async {
-                        await Clipboard.setData(ClipboardData(text: _text(r)));
-                        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('copied'))));
+                        final messenger = ScaffoldMessenger.of(context);
+                        final text = _text(r);
+                        final done = context.tr('copied');
+                        await Clipboard.setData(ClipboardData(text: text));
+                        messenger.showSnackBar(SnackBar(content: Text(done)));
                       },
                     ),
                   ),
