@@ -121,7 +121,9 @@ void main() {
     await _settle(tester);
     final t = (await tester.runAsync(() => TaskRepository(state.db).byId('t2')))!;
     expect(t.isDoneOn(_now), true);
-    // المهمة المنجزة تنزل للأسفل وتظهر الرابعة بدل الثالثة المنخفضة؟ لا: يبقى العدد ثلاثة فقط.
+    // المهمة المنجزة تبقى ظاهرة (مشطوبة) ولا تحلّ محلها مهمة أخرى.
+    expect(find.byKey(const Key('hd-task-t2')), findsOneWidget);
+    expect(find.byKey(const Key('hd-task-t4')), findsNothing);
     expect(find.byType(Checkbox), findsNWidgets(3 + kHardDaySteps.length));
   });
 

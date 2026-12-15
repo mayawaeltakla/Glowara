@@ -57,9 +57,8 @@ class _HardDayScreenState extends State<HardDayScreen> {
     final state = AppState.of(context);
     try {
       final list = await TaskRepository(state.db).forDay(state.userId, _today);
+      // الأهم أولًا بغضّ النظر عن الإنجاز، فلا تختفي المهمة التي تُعلَّم منجزة.
       list.sort((a, b) {
-        final byDone = (a.isDoneOn(_today) ? 1 : 0) - (b.isDoneOn(_today) ? 1 : 0);
-        if (byDone != 0) return byDone;
         final byPriority = b.priority.compareTo(a.priority);
         if (byPriority != 0) return byPriority;
         return (a.dueDateTime ?? _today).compareTo(b.dueDateTime ?? _today);
