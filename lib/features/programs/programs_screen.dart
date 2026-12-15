@@ -1,0 +1,247 @@
+/// برامجي: قائمة البرامج وتفاصيل كل برنامج وخطوة اليوم.
+library glowara.feature.programs;
+
+import 'package:flutter/material.dart';
+import 'package:glowara/core/localization/app_localizations.dart';
+import 'package:glowara/core/models/program_models.dart';
+import 'package:glowara/core/repositories/program_repository.dart';
+import 'package:glowara/core/state/app_state.dart';
+import 'package:glowara/core/theme/app_theme.dart';
+import 'package:glowara/core/utils/date_utils.dart';
+import 'package:glowara/core/widgets/glow_widgets.dart';
+import 'package:go_router/go_router.dart';
+
+class ProgramsScreen extends StatefulWidget {
+  const ProgramsScreen({super.key});
+
+  @override
+  State<ProgramsScreen> createState() => _ProgramsScreenState();
+}
+
+class _ProgramsScreenState extends State<ProgramsScreen> {
+  bool _didLoad = false;
+  bool _loading = true;
+  Object? _error;
+  Map<String, ProgramRun> _runs = const <String, ProgramRun>{};
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didLoad) return;
+    _didLoad = true;
+    _load();
+  }
+
+  Future<void> _load() async {
+    final state = AppState.of(context);
+    try {
+      final runs = await ProgramRepository(state.db).all(state.userId);
+      if (!mounted) return;
+      setState(() {
+        _runs = <String, ProgramRun>{for (final r in runs) r.programId: r};
+        _loading = false;
+        _error = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = e;
+      });
+    }
+  }
+
+  Future<void> _open(String id) async {
+    await context.push('/programs/$id');
+    if (mounted) _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.glowColors;
+    final locale = AppState.of(context).locale;
+    return GlowPage(
+      title: context.tr('pgTitle'),
+      child: _error != null
+          ? GlowErrorView(message: context.tr('pgLoadError'), onRetry: _load)
+          : ListView(
+              children: <Widget>[
+                if (_loading) const LinearProgressIndicator(minHeight: 2),
+                Text(context.tr('pgNote'), key: const Key('pg-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+                const SizedBox(height: 12),
+                for (final p in kPrograms)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: GlowCard(
+                      key: Key('pg-card-${p.id}'),
+                      onTap: () => _open(p.id),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(p.titleFor(locale), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 4),
+                          Text(p.introFor(locale), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+                          const SizedBox(height: 8),
+                          Text(_status(p, _runs[p.id]), key: Key('pg-status-${p.id}'), style: TextStyle(color: c.primary, fontWeight: FontWeight.w600)),
+                        ],
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 24),
+              ],
+            ),
+    );
+  }
+
+  String _status(ProgramDef p, ProgramRun? r) {
+    if (r == null) return context.tr('pgNotStarted');
+    if (r.finished) return context.tr('pgFinished');
+    return context.tr('pgStepOf').replaceAll('{n}', '${r.nextDay(p.days)}').replaceAll('{t}', '${p.days}');
+  }
+}
+
+class ProgramScreen extends StatefulWidget {
+  const ProgramScreen({super.key, required this.programId, this.now});
+
+  final String programId;
+
+  /// للاختبار فقط.
+  final DateTime? now;
+
+  @override
+  State<ProgramScreen> createState() => _ProgramScreenState();
+}
+
+class _ProgramScreenState extends State<ProgramScreen> {
+  bool _didLoad = false;
+  bool _loading = true;
+  Object? _error;
+  ProgramRun? _run;
+  bool _waiting = false;
+
+  ProgramDef? get _def => programById(widget.programId);
+  DateTime get _today => startOfDay(widget.now ?? DateTime.now());
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didLoad) return;
+    _didLoad = true;
+    _load();
+  }
+
+  Future<void> _load() async {
+    final state = AppState.of(context);
+    try {
+      final run = await ProgramRepository(state.db).get(state.userId, widget.programId);
+      if (!mounted) return;
+      setState(() {
+        _run = run;
+        _waiting = run != null && !run.finished && run.lastDoneOn == ProgramRepository.dayKey(_today);
+        _loading = false;
+        _error = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = e;
+      });
+    }
+  }
+
+  Future<void> _start() async {
+    final state = AppState.of(context);
+    await ProgramRepository(state.db).start(state.userId, widget.programId);
+    await _load();
+  }
+
+  Future<void> _complete({bool force = false}) async {
+    final state = AppState.of(context);
+    await ProgramRepository(state.db).completeNext(state.userId, widget.programId, today: _today, force: force);
+    await _load();
+  }
+
+  Future<void> _leave({bool restart = false}) async {
+    final state = AppState.of(context);
+    if (!restart) {
+      final ok = await showConfirmDialog(context, title: context.tr('pgLeave'), message: context.tr('pgLeaveConfirm'), confirmLabel: context.tr('pgLeave'));
+      if (!ok || !mounted) return;
+    }
+    final repo = ProgramRepository(state.db);
+    await repo.leave(state.userId, widget.programId);
+    if (restart) await repo.start(state.userId, widget.programId);
+    await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final def = _def;
+    final c = context.glowColors;
+    final locale = AppState.of(context).locale;
+    if (def == null) {
+      return GlowPage(title: context.tr('pgTitle'), child: GlowErrorView(message: context.tr('pgLoadError'), onRetry: _load));
+    }
+    final run = _run;
+    final next = run?.nextDay(def.days);
+    return GlowPage(
+      title: def.titleFor(locale),
+      child: _error != null
+          ? GlowErrorView(message: context.tr('pgLoadError'), onRetry: _load)
+          : ListView(
+              children: <Widget>[
+                if (_loading) const LinearProgressIndicator(minHeight: 2),
+                Text(def.introFor(locale), style: TextStyle(color: c.onSurfaceVariant, height: 1.7)),
+                const SizedBox(height: 12),
+                if (!_loading && run == null)
+                  Center(child: FilledButton(key: const Key('pg-start'), onPressed: _start, child: Text(context.tr('pgStart')))),
+                if (run != null && run.finished) ...<Widget>[
+                  GlowCard(child: Text(context.tr('pgFinishedMsg'), key: const Key('pg-finished'), style: const TextStyle(height: 1.7))),
+                  const SizedBox(height: 8),
+                  Center(child: OutlinedButton(key: const Key('pg-again'), onPressed: () => _leave(restart: true), child: Text(context.tr('pgAgain')))),
+                ],
+                if (run != null && !run.finished && next != null) ...<Widget>[
+                  GlowCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(context.tr('pgToday'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+                        const SizedBox(height: 4),
+                        Text(context.tr('pgStepOf').replaceAll('{n}', '$next').replaceAll('{t}', '${def.days}'), key: const Key('pg-step-label'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 6),
+                        Text(def.stepFor(next, locale), key: const Key('pg-step-text'), style: const TextStyle(fontSize: 16, height: 1.7)),
+                        const SizedBox(height: 10),
+                        if (_waiting) ...<Widget>[
+                          Text(context.tr('pgDoneToday'), key: const Key('pg-wait'), style: TextStyle(color: c.primary, height: 1.6)),
+                          TextButton(key: const Key('pg-next-now'), onPressed: () => _complete(force: true), child: Text(context.tr('pgNextNow'))),
+                        ] else
+                          FilledButton(key: const Key('pg-done'), onPressed: _complete, child: Text(context.tr('pgDone'))),
+                      ],
+                    ),
+                  ),
+                ],
+                if (run != null) ...<Widget>[
+                  const SizedBox(height: 12),
+                  Text(context.tr('pgSteps'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  for (var n = 1; n <= def.days; n++)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Icon(run.doneDays.contains(n) ? Icons.check_circle : Icons.radio_button_unchecked, size: 18, color: run.doneDays.contains(n) ? c.primary : c.onSurfaceVariant),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text('$n. ${def.stepFor(n, locale)}', key: Key('pg-row-$n'), style: TextStyle(height: 1.5, color: run.doneDays.contains(n) ? c.onSurfaceVariant : null))),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  if (!run.finished) Center(child: TextButton(key: const Key('pg-leave'), onPressed: _leave, child: Text(context.tr('pgLeave')))),
+                ],
+                const SizedBox(height: 24),
+              ],
+            ),
+    );
+  }
+}
