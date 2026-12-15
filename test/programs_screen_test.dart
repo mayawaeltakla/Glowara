@@ -74,7 +74,7 @@ Future<void> _pumpApp(WidgetTester tester, AppState state, Widget? home, {DateTi
   tester.platformDispatcher.textScaleFactorTestValue = scale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  final delegates = const <LocalizationsDelegate<dynamic>>[
+  const delegates = <LocalizationsDelegate<dynamic>>[
     AppLocalizationsDelegate(),
     GlobalMaterialLocalizations.delegate,
     GlobalWidgetsLocalizations.delegate,
