@@ -749,6 +749,11 @@ const Map<String, Map<String, String>> extraStrings = <String, Map<String, Strin
     'drNotFound': 'هذا الحلم غير موجود',
     'drLoadError': 'تعذّر تحميل الأحلام',
     // ركني الصغير
+    'alSwitch': 'قفل التطبيق عند الفتح',
+    'alHint': 'يطلب الرمز نفسه عند فتح التطبيق وبعد العودة إليه من الخلفية. هذا حاجز للواجهة وليس تشفيرًا للبيانات. إن نسيتِ الرمز فلا توجد طريقة لتجاوزه، فاحتفظي بنسخة احتياطية.',
+    'alTitle': 'التطبيق مقفل',
+    'alEnter': 'أدخلي الرمز',
+    'alUnlock': 'فتح',
     'cnTitle': 'ركني الصغير',
     'cnSubtitle': 'رسائل وذكريات وأمنيات لنفسك',
     'cnNote': 'مساحة خاصة بك: رسائل تكتبينها لنفسك وذكريات وأمنيات. يمكنك ختم الرسالة لتُفتح بعد أشهر. الختم لطيف وليس تشفيرًا، وكل ما تكتبينه يبقى على هذا الجهاز ولا يُشارك. (الصور ستأتي في إصدار لاحق.)',
@@ -1594,6 +1599,11 @@ const Map<String, Map<String, String>> extraStrings = <String, Map<String, Strin
     'drNotFound': 'This dream does not exist',
     'drLoadError': 'Could not load dreams',
     // My little corner
+    'alSwitch': 'Lock the app on open',
+    'alHint': 'Asks for the same PIN when the app opens and when you return to it. This is a screen barrier, not encryption of your data. If you forget the PIN there is no way around it, so keep a backup.',
+    'alTitle': 'App is locked',
+    'alEnter': 'Enter your PIN',
+    'alUnlock': 'Unlock',
     'cnTitle': 'My little corner',
     'cnSubtitle': 'Letters, memories and wishes to yourself',
     'cnNote': 'A private space: letters to yourself, memories and wishes. You can seal a letter to open months later. The seal is gentle, not encryption, and everything you write stays on this device and is never shared. (Images will come in a later version.)',

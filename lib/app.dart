@@ -41,6 +41,7 @@ import 'package:glowara/features/study/subject_detail_screen.dart';
 import 'package:glowara/features/weekly_reset/weekly_reset_screen.dart';
 import 'package:glowara/features/worship/quran_reader_screen.dart';
 import 'package:glowara/features/worship/worship_screen.dart';
+import 'package:glowara/core/widgets/app_lock_gate.dart';
 import 'package:go_router/go_router.dart';
 
 /// التطبيق الرئيسي.
@@ -70,7 +71,7 @@ class GlowaraApp extends StatelessWidget {
       builder: (context, child) {
         return Directionality(
           textDirection: state.locale == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-          child: child ?? const SizedBox.shrink(),
+          child: AppLockGate(child: child ?? const SizedBox.shrink()),
         );
       },
     );

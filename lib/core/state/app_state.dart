@@ -75,6 +75,7 @@ class AppState extends ChangeNotifier {
   int _waterGoalMl = 2000;
   int _cupSizeMl = 250;
   bool _pinSet = false;
+  bool _appLock = false;
 
   AppUser? get user => _user;
   bool get isLoading => _isLoading;
@@ -88,6 +89,9 @@ class AppState extends ChangeNotifier {
   int get waterGoalMl => _waterGoalMl;
   int get cupSizeMl => _cupSizeMl;
   bool get pinSet => _pinSet;
+
+  /// قفل التطبيق كله بالرمز نفسه (على هذا الجهاز). لا يعمل دون رمز مضبوط.
+  bool get appLockEnabled => _appLock && _pinSet;
 
   bool get isLoggedIn => _user != null;
 
@@ -117,6 +121,7 @@ class AppState extends ChangeNotifier {
       _waterGoalMl = await settings.waterGoalMl();
       _cupSizeMl = await settings.cupSizeMl();
       _pinSet = await privacy.isPinSet();
+      _appLock = (await db.getSetting('applock_enabled')) == true;
       _initError = null;
       _applyReminders();
     } catch (e) {
@@ -273,9 +278,18 @@ class AppState extends ChangeNotifier {
     return remaining > Duration.zero ? 'pinLocked' : 'wrongPin';
   }
 
+  Future<void> setAppLock(bool value) async {
+    if (value && !_pinSet) return;
+    await db.setSetting('applock_enabled', value);
+    _appLock = value;
+    notifyListeners();
+  }
+
   Future<void> removePin() async {
     await privacy.removePin();
     _pinSet = false;
+    _appLock = false;
+    await db.setSetting('applock_enabled', false);
     notifyListeners();
   }
 
@@ -335,6 +349,7 @@ class AppState extends ChangeNotifier {
   /// يعيد تفضيلات الجهاز في الذاكرة إلى قيمها الافتراضية.
   void _resetDevicePreferences() {
     _pinSet = false;
+    _appLock = false;
     _locale = 'ar';
     _themeId = 'serene';
     _themeMode = ThemeMode.system;
@@ -351,6 +366,9 @@ class AppState extends ChangeNotifier {
 
   /// الوصول إلى الحالة المشتركة من شجرة الواجهة.
   static AppState of(BuildContext context) => AppStateProvider.of(context);
+
+  /// مثل [of] لكن يرجع null بدل الفشل إن لم يوجد مزوّد.
+  static AppState? maybeOf(BuildContext context) => AppStateProvider.maybeOf(context);
 }
 
 /// توفير AppState للشجرة عبر InheritedNotifier.
@@ -368,4 +386,7 @@ class AppStateProvider extends InheritedNotifier<AppState> {
     assert(provider != null, 'AppStateProvider not found in widget tree');
     return provider!.notifier!;
   }
+
+  static AppState? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppStateProvider>()?.notifier;
 }
