@@ -126,13 +126,13 @@ void main() {
     expect(find.byKey(const Key('rq-iftar')), findsOneWidget);
 
     await _tap(tester, 'rq-fasted');
-    var d = (await tester.runAsync(() => FastingRepository(state.db).forDay(state.userId, day)))!;
-    expect(d.kind, 'fasted');
+    FastDay? d = await tester.runAsync<FastDay?>(() => FastingRepository(state.db).forDay(state.userId, day));
+    expect(d!.kind, 'fasted');
     expect(find.text('لا أيام قضاء مسجّلة.'), findsOneWidget);
 
     await _tap(tester, 'rq-missed');
-    d = (await tester.runAsync(() => FastingRepository(state.db).forDay(state.userId, day)))!;
-    expect(d.kind, 'missed');
+    d = await tester.runAsync<FastDay?>(() => FastingRepository(state.db).forDay(state.userId, day));
+    expect(d!.kind, 'missed');
     expect(find.text('المتبقي للقضاء: 1 يومًا'), findsOneWidget);
 
     await _tap(tester, 'rq-qada-pick');
