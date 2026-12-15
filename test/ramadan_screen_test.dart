@@ -146,16 +146,16 @@ void main() {
   testWidgets('base owed days from earlier years adjust the remaining count', (tester) async {
     final state = (await tester.runAsync(_state))!;
     await _pump(tester, state, _outside);
-    await _tap(tester, 'rq-base-plus');
-    await _tap(tester, 'rq-base-plus');
+    await _tap(tester, 'rq-base-inc');
+    await _tap(tester, 'rq-base-inc');
     expect(find.text('المتبقي للقضاء: 2 يومًا'), findsOneWidget);
     await _tap(tester, 'rq-qada-today');
     expect(find.text('المتبقي للقضاء: 1 يومًا'), findsOneWidget);
     await _tap(tester, 'rq-qada-today'); // toggles off
     expect(find.text('المتبقي للقضاء: 2 يومًا'), findsOneWidget);
-    await _tap(tester, 'rq-base-minus');
-    await _tap(tester, 'rq-base-minus');
-    expect(tester.widget<IconButton>(find.byKey(const Key('rq-base-minus'))).onPressed, isNull);
+    await _tap(tester, 'rq-base-dec');
+    await _tap(tester, 'rq-base-dec');
+    expect(tester.widget<IconButton>(find.byKey(const Key('rq-base-dec'))).onPressed, isNull);
   });
 
   testWidgets('English at 320px and 1.4x text has no overflow', (tester) async {

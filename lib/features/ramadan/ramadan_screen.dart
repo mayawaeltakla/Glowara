@@ -214,9 +214,9 @@ class _RamadanScreenState extends State<RamadanScreen> {
           Text(context.tr('rqBaseLabel'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
           Row(
             children: <Widget>[
-              IconButton(key: const Key('rq-base-minus'), icon: const Icon(Icons.remove_circle_outline), onPressed: _base > 0 ? () => _changeBase(-1) : null),
+              IconButton(key: const Key('rq-base-dec'), icon: const Icon(Icons.remove_circle_outline), onPressed: _base > 0 ? () => _changeBase(-1) : null),
               Text('$_base', key: const Key('rq-base'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              IconButton(key: const Key('rq-base-plus'), icon: const Icon(Icons.add_circle_outline), onPressed: _base < kOwedBaseMax ? () => _changeBase(1) : null),
+              IconButton(key: const Key('rq-base-inc'), icon: const Icon(Icons.add_circle_outline), onPressed: _base < kOwedBaseMax ? () => _changeBase(1) : null),
             ],
           ),
           Wrap(
