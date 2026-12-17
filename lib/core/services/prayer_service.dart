@@ -142,3 +142,29 @@ PrayerDay computePrayerDay({
 
 /// اتجاه القبلة بالدرجات مع عقارب الساعة من الشمال الحقيقي.
 double qiblaDegrees(PrayerCity city) => Qibla(Coordinates(city.lat, city.lon)).direction;
+
+/// الصلاة القادمة بعد لحظة معيّنة. الشروق ليس صلاة فيُتجاوز. بعد العشاء يرجع فجر الغد
+/// (`tomorrow: true`)، فلا تبقى الشاشة بلا صلاة قادمة.
+class NextPrayer {
+  const NextPrayer(this.id, this.time, {this.tomorrow = false});
+
+  final String id;
+  final DateTime time;
+  final bool tomorrow;
+}
+
+NextPrayer nextPrayer({
+  required PrayerCity city,
+  required String method,
+  required bool hanafi,
+  required DateTime now,
+}) {
+  final today = computePrayerDay(city: city, method: method, hanafi: hanafi, date: now);
+  for (final (id, t) in today.entries) {
+    if (id == 'sunrise') continue;
+    if (t.isAfter(now)) return NextPrayer(id, t);
+  }
+  final next = DateTime(now.year, now.month, now.day).add(const Duration(days: 1, hours: 12));
+  final tomorrow = computePrayerDay(city: city, method: method, hanafi: hanafi, date: next);
+  return NextPrayer('fajr', tomorrow.fajr, tomorrow: true);
+}

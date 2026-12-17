@@ -47,7 +47,8 @@ class WelcomeScreen extends StatelessWidget {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-            child: Column(
+            child: _FadeSlideIn(
+              child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 const GlowEmblem(),
@@ -91,7 +92,24 @@ class WelcomeScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: c.onSurfaceVariant),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 22),
+                for (final p in const <(IconData, String)>[
+                  (Icons.lock_outline, 'wlPromise1'),
+                  (Icons.favorite_border, 'wlPromise2'),
+                  (Icons.spa_outlined, 'wlPromise3'),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      key: Key('welcome-${p.$2}'),
+                      children: <Widget>[
+                        Icon(p.$1, size: 18, color: c.primary),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(context.tr(p.$2), style: TextStyle(color: c.onSurface, height: 1.5))),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 26),
                 SizedBox(
                   width: double.infinity,
                   height: 54,
@@ -126,10 +144,32 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ],
             ),
+            ),
           ),
         ),
         ),
       ),
+    );
+  }
+}
+
+/// ظهور هادئ للمحتوى (تلاشٍ مع انزلاق خفيف). لا يمنع اللمس أثناء الحركة.
+class _FadeSlideIn extends StatelessWidget {
+  const _FadeSlideIn({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(offset: Offset(0, 14 * (1 - t)), child: child),
+      ),
+      child: child,
     );
   }
 }
