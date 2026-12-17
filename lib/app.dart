@@ -16,6 +16,7 @@ import 'package:glowara/features/calendar/tasks_screen.dart';
 import 'package:glowara/features/care/care_screen.dart';
 import 'package:glowara/features/corner/corner_entry_screen.dart';
 import 'package:glowara/features/corner/corner_screen.dart';
+import 'package:glowara/features/cycle/cycle_screen.dart';
 import 'package:glowara/features/dreams/dream_screen.dart';
 import 'package:glowara/features/dreams/dreams_screen.dart';
 import 'package:glowara/features/dashboard/dashboard_screen.dart';
@@ -38,9 +39,19 @@ import 'package:glowara/features/routines/routines_screen.dart';
 import 'package:glowara/features/settings/settings_screen.dart';
 import 'package:glowara/features/study/study_screen.dart';
 import 'package:glowara/features/study/subject_detail_screen.dart';
+import 'package:glowara/features/suggest/suggest_screen.dart';
 import 'package:glowara/features/weekly_reset/weekly_reset_screen.dart';
 import 'package:glowara/features/worship/quran_reader_screen.dart';
 import 'package:glowara/features/worship/worship_screen.dart';
+import 'package:glowara/core/widgets/app_lock_gate.dart';
+import 'package:glowara/features/year_review/year_review_screen.dart';
+import 'package:glowara/features/ramadan/ramadan_screen.dart';
+import 'package:glowara/features/programs/programs_screen.dart';
+import 'package:glowara/features/hard_day/hard_day_screen.dart';
+import 'package:glowara/features/challenge/challenge_screen.dart';
+import 'package:glowara/features/recipes/recipes_screen.dart';
+import 'package:glowara/features/vision/vision_screen.dart';
+import 'package:glowara/features/appointments/appointments_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// التطبيق الرئيسي.
@@ -70,7 +81,7 @@ class GlowaraApp extends StatelessWidget {
       builder: (context, child) {
         return Directionality(
           textDirection: state.locale == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-          child: child ?? const SizedBox.shrink(),
+          child: AppLockGate(child: child ?? const SizedBox.shrink()),
         );
       },
     );
@@ -122,6 +133,62 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/corner/entry/:id',
       builder: (context, state) => _Protected(child: CornerEntryScreen(entryId: state.pathParameters['id'] ?? 'new')),
+    ),
+    GoRoute(
+      path: '/cycle',
+      builder: (context, state) => const _Protected(child: CycleScreen()),
+    ),
+    GoRoute(
+      path: '/year-review',
+      builder: (context, state) => const _Protected(child: YearReviewScreen()),
+    ),
+    GoRoute(
+      path: '/ramadan',
+      builder: (context, state) => const _Protected(child: RamadanScreen()),
+    ),
+    GoRoute(
+      path: '/programs',
+      builder: (context, state) => const _Protected(child: ProgramsScreen()),
+    ),
+    GoRoute(
+      path: '/programs/:id',
+      builder: (context, state) => _Protected(child: ProgramScreen(programId: state.pathParameters['id'] ?? '')),
+    ),
+    GoRoute(
+      path: '/hard-day',
+      builder: (context, state) => const _Protected(child: HardDayScreen()),
+    ),
+    GoRoute(
+      path: '/challenges',
+      builder: (context, state) => const _Protected(child: ChallengeScreen()),
+    ),
+    GoRoute(
+      path: '/recipes',
+      builder: (context, state) => const _Protected(child: RecipesScreen()),
+    ),
+    GoRoute(
+      path: '/recipes/recipe/:id',
+      builder: (context, state) => _Protected(child: RecipeScreen(recipeId: state.pathParameters['id'] ?? 'new')),
+    ),
+    GoRoute(
+      path: '/vision',
+      builder: (context, state) => const _Protected(child: VisionScreen()),
+    ),
+    GoRoute(
+      path: '/vision/item/:id',
+      builder: (context, state) => _Protected(child: VisionItemScreen(itemId: state.pathParameters['id'] ?? 'new')),
+    ),
+    GoRoute(
+      path: '/appointments',
+      builder: (context, state) => const _Protected(child: AppointmentsScreen()),
+    ),
+    GoRoute(
+      path: '/appointments/item/:id',
+      builder: (context, state) => _Protected(child: AppointmentScreen(appointmentId: state.pathParameters['id'] ?? 'new')),
+    ),
+    GoRoute(
+      path: '/suggest',
+      builder: (context, state) => const _Protected(child: SuggestScreen()),
     ),
     GoRoute(
       path: '/dreams',

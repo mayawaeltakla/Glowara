@@ -9,7 +9,7 @@ import 'dart:typed_data';
 import 'package:glowara/core/db/local_database.dart';
 
 const int kPhotoMaxBytes = 700 * 1024;
-const List<String> kPhotoOwnerKinds = <String>['dream', 'corner'];
+const List<String> kPhotoOwnerKinds = <String>['dream', 'corner', 'vision'];
 
 class StoredPhoto {
   const StoredPhoto({required this.id, required this.userId, required this.ownerKind, required this.mime, required this.bytes});

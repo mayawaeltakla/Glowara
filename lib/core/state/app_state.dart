@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:glowara/core/db/legacy_migration.dart';
 import 'package:glowara/core/db/local_database.dart';
 import 'package:glowara/core/models/app_models.dart';
+import 'package:glowara/core/repositories/appointment_repository.dart';
 import 'package:glowara/core/repositories/auth_repository.dart';
 import 'package:glowara/core/repositories/care_repository.dart';
 import 'package:glowara/core/repositories/habit_repository.dart';
@@ -23,6 +24,7 @@ import 'package:glowara/core/security/privacy_service.dart';
 import 'package:glowara/core/services/notification_service.dart';
 import 'package:glowara/core/services/prayer_service.dart';
 import 'package:glowara/core/services/quran_service.dart';
+import 'package:glowara/core/services/reminder_types.dart';
 import 'package:glowara/core/services/widget_sync.dart';
 import 'package:glowara/core/utils/app_log.dart';
 
@@ -75,6 +77,7 @@ class AppState extends ChangeNotifier {
   int _waterGoalMl = 2000;
   int _cupSizeMl = 250;
   bool _pinSet = false;
+  bool _appLock = false;
 
   AppUser? get user => _user;
   bool get isLoading => _isLoading;
@@ -88,6 +91,9 @@ class AppState extends ChangeNotifier {
   int get waterGoalMl => _waterGoalMl;
   int get cupSizeMl => _cupSizeMl;
   bool get pinSet => _pinSet;
+
+  /// قفل التطبيق كله بالرمز نفسه (على هذا الجهاز). لا يعمل دون رمز مضبوط.
+  bool get appLockEnabled => _appLock && _pinSet;
 
   bool get isLoggedIn => _user != null;
 
@@ -117,6 +123,7 @@ class AppState extends ChangeNotifier {
       _waterGoalMl = await settings.waterGoalMl();
       _cupSizeMl = await settings.cupSizeMl();
       _pinSet = await privacy.isPinSet();
+      _appLock = (await db.getSetting('applock_enabled')) == true;
       _initError = null;
       _applyReminders();
     } catch (e) {
@@ -216,6 +223,9 @@ class AppState extends ChangeNotifier {
   }
 
   /// يعيد جدولة التذكيرات دون انتظار (عند فتح التطبيق وتغيير اللغة).
+  /// يعيد جدولة كل التذكيرات (يُستدعى بعد حفظ موعد أو حذفه).
+  Future<void> refreshReminders() => _applyRemindersNow();
+
   void _applyReminders() {
     _applyRemindersNow();
   }
@@ -230,7 +240,11 @@ class AppState extends ChangeNotifier {
         method: kPrayerMethods.containsKey(method) ? method! : kDefaultPrayerMethod,
         hanafi: (await settings.get<String>('prayer_madhab')) == 'hanafi',
       );
-      await sched.apply(_reminders, arabic: _locale == 'ar', prayer: plan);
+      // تذكيرات المواعيد القادمة للحساب الحالي (تُعاد جدولتها مع كل تطبيق للتذكيرات).
+      final once = _user == null
+          ? const <OneOffReminder>[]
+          : await AppointmentRepository(db).upcomingReminders(_user!.id, now: DateTime.now(), arabic: _locale == 'ar');
+      await sched.apply(_reminders, arabic: _locale == 'ar', prayer: plan, oneOff: once);
     } catch (e, st) {
       logError('AppState.applyReminders', e, st);
     }
@@ -273,9 +287,18 @@ class AppState extends ChangeNotifier {
     return remaining > Duration.zero ? 'pinLocked' : 'wrongPin';
   }
 
+  Future<void> setAppLock(bool value) async {
+    if (value && !_pinSet) return;
+    await db.setSetting('applock_enabled', value);
+    _appLock = value;
+    notifyListeners();
+  }
+
   Future<void> removePin() async {
     await privacy.removePin();
     _pinSet = false;
+    _appLock = false;
+    await db.setSetting('applock_enabled', false);
     notifyListeners();
   }
 
@@ -335,6 +358,7 @@ class AppState extends ChangeNotifier {
   /// يعيد تفضيلات الجهاز في الذاكرة إلى قيمها الافتراضية.
   void _resetDevicePreferences() {
     _pinSet = false;
+    _appLock = false;
     _locale = 'ar';
     _themeId = 'serene';
     _themeMode = ThemeMode.system;
@@ -351,6 +375,9 @@ class AppState extends ChangeNotifier {
 
   /// الوصول إلى الحالة المشتركة من شجرة الواجهة.
   static AppState of(BuildContext context) => AppStateProvider.of(context);
+
+  /// مثل [of] لكن يرجع null بدل الفشل إن لم يوجد مزوّد.
+  static AppState? maybeOf(BuildContext context) => AppStateProvider.maybeOf(context);
 }
 
 /// توفير AppState للشجرة عبر InheritedNotifier.
@@ -368,4 +395,7 @@ class AppStateProvider extends InheritedNotifier<AppState> {
     assert(provider != null, 'AppStateProvider not found in widget tree');
     return provider!.notifier!;
   }
+
+  static AppState? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppStateProvider>()?.notifier;
 }

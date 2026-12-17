@@ -1,6 +1,7 @@
 /// الإعدادات: الحساب، اللغة، الثيم، التذكيرات، الخصوصية والبيانات.
 library glowara.feature.settings;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
@@ -9,11 +10,13 @@ import 'package:flutter/services.dart';
 import 'package:glowara/core/db/local_database.dart' show ImportSourceMismatch;
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/repositories/settings_repository.dart';
+import 'package:glowara/core/security/backup_crypto.dart';
 import 'package:glowara/core/services/usage_counter.dart';
 import 'package:glowara/core/services/widget_sync.dart';
 import 'package:glowara/core/state/app_state.dart';
 import 'package:glowara/core/theme/app_theme.dart';
 import 'package:glowara/core/utils/app_log.dart';
+import 'package:glowara/core/widgets/backup_password_dialog.dart';
 import 'package:glowara/core/widgets/glow_widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -150,6 +153,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _toggleAppLock(bool value) async {
+    final state = AppState.of(context);
+    if (value && !state.pinSet) {
+      await _setPinFlow();
+      if (!mounted || !state.pinSet) return;
+    }
+    await state.setAppLock(value);
+    if (mounted) setState(() {});
+  }
+
   Future<void> _removePin() async {
     final state = AppState.of(context);
     final current = await showDialog<String>(
@@ -202,6 +215,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.tr('exportFileError'))),
       );
+    }
+  }
+
+  /// يشارك نسخة مشفّرة بكلمة سر كملف. كلمة السر لا تُخزَّن في أي مكان.
+  Future<void> _exportEncrypted() async {
+    final state = AppState.of(context);
+    final password = await showDialog<String>(context: context, builder: (_) => const BackupPasswordDialog(create: true));
+    if (password == null || !mounted) return;
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final working = context.tr('bcWorking');
+    unawaited(showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(content: Row(children: <Widget>[const CircularProgressIndicator(), const SizedBox(width: 16), Expanded(child: Text(working))])),
+      ),
+    ));
+    try {
+      final data = await state.exportData();
+      final envelope = await BackupCrypto.encrypt(data, password);
+      navigator.pop();
+      final stamp = DateTime.now().toIso8601String().substring(0, 10);
+      final name = 'glowara-encrypted-backup-$stamp.json';
+      await SharePlus.instance.share(
+        ShareParams(
+          files: <XFile>[XFile.fromData(Uint8List.fromList(utf8.encode(envelope)), mimeType: 'application/json', name: name)],
+          fileNameOverrides: <String>[name],
+          subject: 'Glowara encrypted backup',
+        ),
+      );
+      await state.settings.set('last_export_at', DateTime.now().toIso8601String());
+    } catch (e, st) {
+      logError('Settings.exportEncrypted', e, st);
+      if (navigator.canPop()) navigator.pop();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('bcExportError'))));
     }
   }
 
@@ -284,8 +334,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
       controller.dispose();
       return;
     }
-    final source = controller.text;
+    var source = controller.text;
     controller.dispose();
+    if (BackupCrypto.isEncrypted(source)) {
+      final password = await showDialog<String>(context: context, builder: (_) => const BackupPasswordDialog(create: false));
+      if (password == null || !mounted) return;
+      final navigator = Navigator.of(context, rootNavigator: true);
+      final working = context.tr('bcWorkingOpen');
+      unawaited(showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => PopScope(
+          canPop: false,
+          child: AlertDialog(content: Row(children: <Widget>[const CircularProgressIndicator(), const SizedBox(width: 16), Expanded(child: Text(working))])),
+        ),
+      ));
+      try {
+        source = await BackupCrypto.decrypt(source, password);
+        navigator.pop();
+      } on BackupWrongPassword {
+        navigator.pop();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('bcWrongPassword'))));
+        return;
+      } catch (e, st) {
+        logError('Settings.decryptBackup', e, st);
+        navigator.pop();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('importError'))));
+        return;
+      }
+    }
     await _runImport(state, source);
   }
 
@@ -604,6 +683,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Text(state.pinSet ? context.tr('changePin') : context.tr('setPin')),
                 ),
               ),
+              SwitchListTile(
+                key: const Key('applock-switch'),
+                secondary: Icon(Icons.phonelink_lock_outlined, color: c.primary),
+                value: state.appLockEnabled,
+                onChanged: _toggleAppLock,
+                title: Text(context.tr('alSwitch')),
+                subtitle: Text(
+                  context.tr('alHint'),
+                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant, height: 1.5),
+                ),
+              ),
               if (state.pinSet)
                 ListTile(
                   leading: Icon(Icons.lock_open, color: c.onSurfaceVariant),
@@ -626,6 +716,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
                 ),
                 onTap: _exportFile,
+              ),
+              ListTile(
+                key: const Key('bc-export'),
+                leading: Icon(Icons.enhanced_encryption_outlined, color: c.primary),
+                title: Text(context.tr('bcExport')),
+                subtitle: Text(
+                  context.tr('bcExportHint'),
+                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                ),
+                onTap: _exportEncrypted,
               ),
               ListTile(
                 leading: Icon(Icons.download_outlined, color: c.primary),
