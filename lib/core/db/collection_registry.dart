@@ -155,6 +155,12 @@ class CollectionRegistry {
       keyShape: CollectionKeyShape.userSuffix,
       note: 'Key is <userId>_<programId>; program ids never contain an underscore. Progress only; content is bundled.',
     ),
+    CollectionSpec(
+      'programPacks',
+      CollectionOwnership.userId,
+      keyShape: CollectionKeyShape.userSuffix,
+      note: 'Key is <userId>_<packId>; pack ids never contain an underscore. Plain-text partner packs the user reviewed and added.',
+    ),
     CollectionSpec('images', CollectionOwnership.userId, note: 'One optional local photo per dream or corner entry, keyed by the owner id; max 700 KB; included in backups.'),
     CollectionSpec('dreams', CollectionOwnership.userId, note: 'Steps are embedded in the dream record.'),
     CollectionSpec('books', CollectionOwnership.userId, note: 'Notes, quotes and summaries are embedded in the book record.'),

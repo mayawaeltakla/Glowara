@@ -4,13 +4,18 @@
 library glowara.models.program;
 
 class ProgramDef {
-  const ProgramDef({required this.id, required this.title, required this.intro, required this.steps});
+  const ProgramDef({required this.id, required this.title, required this.intro, required this.steps, this.issuer});
 
   /// بلا شرطة سفلية (يدخل في مفتاح السجل).
   final String id;
   final Map<String, String> title;
   final Map<String, String> intro;
   final List<Map<String, String>> steps;
+
+  /// اسم الجهة التي أصدرت الحزمة المستوردة؛ null للبرامج المضمَّنة.
+  final String? issuer;
+
+  bool get imported => issuer != null;
 
   int get days => steps.length;
 
@@ -19,8 +24,11 @@ class ProgramDef {
   String stepFor(int day, String locale) => steps[day - 1][locale] ?? steps[day - 1]['en']!;
 }
 
+/// حزم المستخدمة المستوردة (تُحمَّل من المستودع قبل عرض البرامج).
+List<ProgramDef> importedPrograms = <ProgramDef>[];
+
 ProgramDef? programById(String id) {
-  for (final p in kPrograms) {
+  for (final p in <ProgramDef>[...kPrograms, ...importedPrograms]) {
     if (p.id == id) return p;
   }
   return null;
