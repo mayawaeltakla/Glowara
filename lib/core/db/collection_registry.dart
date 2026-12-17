@@ -160,6 +160,8 @@ class CollectionRegistry {
       CollectionOwnership.userId,
       keyShape: CollectionKeyShape.userSuffix,
       note: 'Key is <userId>_pregnancy; one record (last period start). Private health data.',
+    ),
+    CollectionSpec(
       'fastDays',
       CollectionOwnership.userId,
       keyShape: CollectionKeyShape.userDate,
@@ -170,6 +172,8 @@ class CollectionRegistry {
       CollectionOwnership.userId,
       keyShape: CollectionKeyShape.userSuffix,
       note: 'Key is <userId>_owed; one record with the make-up days owed from earlier years.',
+    ),
+    CollectionSpec(
       'programRuns',
       CollectionOwnership.userId,
       keyShape: CollectionKeyShape.userSuffix,

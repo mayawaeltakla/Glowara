@@ -137,38 +137,56 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/cycle',
       builder: (context, state) => const _Protected(child: CycleScreen()),
+    ),
+    GoRoute(
       path: '/year-review',
       builder: (context, state) => const _Protected(child: YearReviewScreen()),
+    ),
+    GoRoute(
       path: '/ramadan',
       builder: (context, state) => const _Protected(child: RamadanScreen()),
+    ),
+    GoRoute(
       path: '/programs',
       builder: (context, state) => const _Protected(child: ProgramsScreen()),
     ),
     GoRoute(
       path: '/programs/:id',
       builder: (context, state) => _Protected(child: ProgramScreen(programId: state.pathParameters['id'] ?? '')),
+    ),
+    GoRoute(
       path: '/hard-day',
       builder: (context, state) => const _Protected(child: HardDayScreen()),
+    ),
+    GoRoute(
       path: '/challenges',
       builder: (context, state) => const _Protected(child: ChallengeScreen()),
+    ),
+    GoRoute(
       path: '/recipes',
       builder: (context, state) => const _Protected(child: RecipesScreen()),
     ),
     GoRoute(
       path: '/recipes/recipe/:id',
       builder: (context, state) => _Protected(child: RecipeScreen(recipeId: state.pathParameters['id'] ?? 'new')),
+    ),
+    GoRoute(
       path: '/vision',
       builder: (context, state) => const _Protected(child: VisionScreen()),
     ),
     GoRoute(
       path: '/vision/item/:id',
       builder: (context, state) => _Protected(child: VisionItemScreen(itemId: state.pathParameters['id'] ?? 'new')),
+    ),
+    GoRoute(
       path: '/appointments',
       builder: (context, state) => const _Protected(child: AppointmentsScreen()),
     ),
     GoRoute(
       path: '/appointments/item/:id',
       builder: (context, state) => _Protected(child: AppointmentScreen(appointmentId: state.pathParameters['id'] ?? 'new')),
+    ),
+    GoRoute(
       path: '/suggest',
       builder: (context, state) => const _Protected(child: SuggestScreen()),
     ),
