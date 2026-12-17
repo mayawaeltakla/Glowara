@@ -17,7 +17,6 @@ import 'package:glowara/core/security/privacy_service.dart';
 import 'package:glowara/core/state/app_state.dart';
 import 'package:glowara/core/theme/app_theme.dart';
 import 'package:glowara/features/appointments/appointments_screen.dart';
-import 'package:glowara/core/models/appointment_models.dart';
 import 'package:glowara/core/repositories/appointment_repository.dart';
 import 'package:glowara/core/services/notification_service.dart';
 import 'package:glowara/core/services/reminder_types.dart';
