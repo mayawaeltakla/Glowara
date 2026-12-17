@@ -63,6 +63,7 @@ class _SuggestScreenState extends State<SuggestScreen> {
         if (_picked.contains(id)) context.tr('sgIdea_$id'),
     ];
     if (titles.isEmpty && _note.text.trim().isEmpty) {
+      messenger.hideCurrentSnackBar();
       messenger.showSnackBar(SnackBar(content: Text(empty)));
       return;
     }
@@ -134,6 +135,7 @@ class _SuggestScreenState extends State<SuggestScreen> {
       if (_picked.contains(id)) {
         _picked.remove(id);
       } else if (_picked.length >= kSuggestMax) {
+        messenger.hideCurrentSnackBar();
         messenger.showSnackBar(SnackBar(content: Text(full)));
       } else {
         _picked.add(id);
