@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:glowara/core/db/legacy_migration.dart';
 import 'package:glowara/core/db/local_database.dart';
 import 'package:glowara/core/models/app_models.dart';
+import 'package:glowara/core/repositories/appointment_repository.dart';
 import 'package:glowara/core/repositories/auth_repository.dart';
 import 'package:glowara/core/repositories/care_repository.dart';
 import 'package:glowara/core/repositories/habit_repository.dart';
@@ -23,6 +24,7 @@ import 'package:glowara/core/security/privacy_service.dart';
 import 'package:glowara/core/services/notification_service.dart';
 import 'package:glowara/core/services/prayer_service.dart';
 import 'package:glowara/core/services/quran_service.dart';
+import 'package:glowara/core/services/reminder_types.dart';
 import 'package:glowara/core/services/widget_sync.dart';
 import 'package:glowara/core/utils/app_log.dart';
 
@@ -221,6 +223,9 @@ class AppState extends ChangeNotifier {
   }
 
   /// يعيد جدولة التذكيرات دون انتظار (عند فتح التطبيق وتغيير اللغة).
+  /// يعيد جدولة كل التذكيرات (يُستدعى بعد حفظ موعد أو حذفه).
+  Future<void> refreshReminders() => _applyRemindersNow();
+
   void _applyReminders() {
     _applyRemindersNow();
   }
@@ -235,7 +240,11 @@ class AppState extends ChangeNotifier {
         method: kPrayerMethods.containsKey(method) ? method! : kDefaultPrayerMethod,
         hanafi: (await settings.get<String>('prayer_madhab')) == 'hanafi',
       );
-      await sched.apply(_reminders, arabic: _locale == 'ar', prayer: plan);
+      // تذكيرات المواعيد القادمة للحساب الحالي (تُعاد جدولتها مع كل تطبيق للتذكيرات).
+      final once = _user == null
+          ? const <OneOffReminder>[]
+          : await AppointmentRepository(db).upcomingReminders(_user!.id, now: DateTime.now(), arabic: _locale == 'ar');
+      await sched.apply(_reminders, arabic: _locale == 'ar', prayer: plan, oneOff: once);
     } catch (e, st) {
       logError('AppState.applyReminders', e, st);
     }

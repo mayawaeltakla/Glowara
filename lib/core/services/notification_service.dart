@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:glowara/core/repositories/settings_repository.dart';
 import 'package:glowara/core/services/prayer_service.dart';
+import 'package:glowara/core/services/reminder_types.dart';
 import 'package:glowara/core/utils/app_log.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -14,7 +15,9 @@ import 'package:timezone/timezone.dart' as tz;
 /// واجهة مجدول التذكيرات (تُستبدل بنسخة وهمية في الاختبارات).
 abstract class ReminderScheduler {
   /// يلغي المجدول السابق ويجدول حسب [settings] (و[prayer] لتذكير أوقات الصلاة).
-  Future<void> apply(ReminderSettings settings, {required bool arabic, PrayerPlan? prayer});
+  ///
+  /// [oneOff] تذكيرات لمرة واحدة (مثل المواعيد) تُجدوَل بعد الإلغاء حتى لا تضيع.
+  Future<void> apply(ReminderSettings settings, {required bool arabic, PrayerPlan? prayer, List<OneOffReminder> oneOff = const <OneOffReminder>[]});
 }
 
 /// اختيارات المستخدمة لحساب المواقيت (مدينة، طريقة، مذهب).
@@ -82,6 +85,27 @@ class LocalReminderScheduler implements ReminderScheduler {
     );
   }
 
+  /// تذكير لمرة واحدة (موعد). لا يتكرر.
+  Future<void> _once(OneOffReminder r) {
+    return _plugin.zonedSchedule(
+      r.id,
+      r.title,
+      r.body,
+      tz.TZDateTime.from(r.at, tz.UTC),
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'glowara_appointments',
+          'Appointments',
+          channelDescription: 'Appointment reminders',
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+    );
+  }
+
   static const int _prayerBase = 200;
 
   /// تذكير بكل صلاة للأيام السبعة القادمة (تتغير المواقيت يوميًا فلا يصح تكرار ثابت).
@@ -127,7 +151,7 @@ class LocalReminderScheduler implements ReminderScheduler {
   }
 
   @override
-  Future<void> apply(ReminderSettings s, {required bool arabic, PrayerPlan? prayer}) async {
+  Future<void> apply(ReminderSettings s, {required bool arabic, PrayerPlan? prayer, List<OneOffReminder> oneOff = const <OneOffReminder>[]}) async {
     if (kIsWeb) return;
     try {
       await _init();
@@ -137,9 +161,14 @@ class LocalReminderScheduler implements ReminderScheduler {
           s.eveningAdhkarEnabled ||
           s.duaEnabled ||
           s.waterEnabled ||
-          s.prayerNotifyEnabled;
+          s.prayerNotifyEnabled ||
+          oneOff.isNotEmpty;
       if (!any) return;
       await _requestPermission();
+
+      for (final r in oneOff) {
+        await _once(r);
+      }
 
       if (s.morningAdhkarEnabled) {
         await _daily(
