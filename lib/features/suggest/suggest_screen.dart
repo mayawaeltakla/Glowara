@@ -5,7 +5,6 @@ library glowara.feature.suggest;
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/state/app_state.dart';
-import 'package:glowara/core/theme/app_theme.dart';
 import 'package:glowara/core/widgets/glow_widgets.dart';
 import 'package:share_plus/share_plus.dart';
 
