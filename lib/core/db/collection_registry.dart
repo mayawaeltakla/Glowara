@@ -181,6 +181,7 @@ class CollectionRegistry {
       keyShape: CollectionKeyShape.userSuffix,
       note: 'Key is <userId>_<packId>; pack ids never contain an underscore. Plain-text partner packs the user reviewed and added.',
     ),
+    CollectionSpec('challenges', CollectionOwnership.userId, note: 'Gentle self-chosen challenges: title, length, start day and the days the user showed up. No scores or streaks.'),
     CollectionSpec('images', CollectionOwnership.userId, note: 'One optional local photo per dream or corner entry, keyed by the owner id; max 700 KB; included in backups.'),
     CollectionSpec('dreams', CollectionOwnership.userId, note: 'Steps are embedded in the dream record.'),
     CollectionSpec('books', CollectionOwnership.userId, note: 'Notes, quotes and summaries are embedded in the book record.'),
