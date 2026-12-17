@@ -150,6 +150,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _toggleAppLock(bool value) async {
+    final state = AppState.of(context);
+    if (value && !state.pinSet) {
+      await _setPinFlow();
+      if (!mounted || !state.pinSet) return;
+    }
+    await state.setAppLock(value);
+    if (mounted) setState(() {});
+  }
+
   Future<void> _removePin() async {
     final state = AppState.of(context);
     final current = await showDialog<String>(
@@ -602,6 +612,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 trailing: TextButton(
                   onPressed: _setPinFlow,
                   child: Text(state.pinSet ? context.tr('changePin') : context.tr('setPin')),
+                ),
+              ),
+              SwitchListTile(
+                key: const Key('applock-switch'),
+                secondary: Icon(Icons.phonelink_lock_outlined, color: c.primary),
+                value: state.appLockEnabled,
+                onChanged: _toggleAppLock,
+                title: Text(context.tr('alSwitch')),
+                subtitle: Text(
+                  context.tr('alHint'),
+                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant, height: 1.5),
                 ),
               ),
               if (state.pinSet)
