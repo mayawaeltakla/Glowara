@@ -100,11 +100,14 @@ void main() {
     await _settle(tester);
     expect(find.text('اختاري فكرة أو اكتبي كلمة أولًا'), findsOneWidget);
     expect(shared, isEmpty);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(seconds: 1));
 
     for (final id in <String>['sync', 'widgets', 'family', 'budget']) {
       await tester.tap(find.byKey(Key('sg-idea-$id')));
       await tester.pump();
     }
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('يمكنك اختيار 3 فقط'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('sg-text')), 'شكرًا');
     await tester.tap(find.byKey(const Key('sg-share')));
