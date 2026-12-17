@@ -53,6 +53,10 @@ class MoreScreen extends StatelessWidget {
         title: context.tr('cyTitle'),
         subtitle: context.tr('cySubtitle'),
         route: '/cycle',
+        icon: Icons.event_note_outlined,
+        title: context.tr('yrTitle'),
+        subtitle: context.tr('yrSubtitle'),
+        route: '/year-review',
       ),
       _MoreEntry(
         icon: Icons.auto_awesome_outlined,
