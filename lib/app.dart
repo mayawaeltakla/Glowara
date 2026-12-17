@@ -46,6 +46,7 @@ import 'package:glowara/core/widgets/app_lock_gate.dart';
 import 'package:glowara/features/year_review/year_review_screen.dart';
 import 'package:glowara/features/ramadan/ramadan_screen.dart';
 import 'package:glowara/features/programs/programs_screen.dart';
+import 'package:glowara/features/hard_day/hard_day_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// التطبيق الرئيسي.
@@ -141,6 +142,8 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/programs/:id',
       builder: (context, state) => _Protected(child: ProgramScreen(programId: state.pathParameters['id'] ?? '')),
+      path: '/hard-day',
+      builder: (context, state) => const _Protected(child: HardDayScreen()),
     ),
     GoRoute(
       path: '/dreams',

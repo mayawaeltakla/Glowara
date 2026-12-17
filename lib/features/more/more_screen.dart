@@ -65,6 +65,10 @@ class MoreScreen extends StatelessWidget {
         title: context.tr('pgTitle'),
         subtitle: context.tr('pgSubtitle'),
         route: '/programs',
+        icon: Icons.spa_outlined,
+        title: context.tr('hdTitle'),
+        subtitle: context.tr('hdSubtitle'),
+        route: '/hard-day',
       ),
       _MoreEntry(
         icon: Icons.auto_awesome_outlined,
