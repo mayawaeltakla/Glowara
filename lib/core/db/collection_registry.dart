@@ -189,6 +189,12 @@ class CollectionRegistry {
     CollectionSpec('recipes', CollectionOwnership.userId, note: 'Personal recipe book: title, ingredients, steps, notes, favourite flag.'),
     CollectionSpec('visionItems', CollectionOwnership.userId, note: 'Vision board cards: short text and colour; an optional photo lives in images keyed by the card id.'),
     CollectionSpec('appointments', CollectionOwnership.userId, note: 'Personal appointments: title, date-time, note, optional local reminder (minutes before).'),
+    CollectionSpec(
+      'moments',
+      CollectionOwnership.userId,
+      keyShape: CollectionKeyShape.userDate,
+      note: 'Key is <userId>_<YYYY-MM-DD>; one morning line and one evening line per day. Private; never feeds other features.',
+    ),
     CollectionSpec('images', CollectionOwnership.userId, note: 'One optional local photo per dream or corner entry, keyed by the owner id; max 700 KB; included in backups.'),
     CollectionSpec('dreams', CollectionOwnership.userId, note: 'Steps are embedded in the dream record.'),
     CollectionSpec('books', CollectionOwnership.userId, note: 'Notes, quotes and summaries are embedded in the book record.'),

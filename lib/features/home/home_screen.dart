@@ -301,6 +301,31 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 16),
 
       ],
+      'moment': <Widget>[
+        GlowCard(
+          child: InkWell(
+            key: const Key('home-moment'),
+            onTap: () => context.push('/moment'),
+            child: Row(
+              children: <Widget>[
+                const Icon(Icons.spa_outlined),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(context.tr('moTitle'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      Text(context.tr('moHomeLine'), style: TextStyle(color: context.glowColors.onSurfaceVariant, fontSize: 12)),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+      ],
       'water': <Widget>[
                   if (state.reminders.waterEnabled &&
                       !_inQuietHours() &&
