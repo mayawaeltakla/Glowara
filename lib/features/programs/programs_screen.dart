@@ -4,6 +4,8 @@ library glowara.feature.programs;
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/program_models.dart';
+import 'package:glowara/core/models/program_pack.dart';
+import 'package:glowara/core/db/local_database.dart';
 import 'package:glowara/core/repositories/program_repository.dart';
 import 'package:glowara/core/state/app_state.dart';
 import 'package:glowara/core/theme/app_theme.dart';
@@ -35,7 +37,9 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
   Future<void> _load() async {
     final state = AppState.of(context);
     try {
-      final runs = await ProgramRepository(state.db).all(state.userId);
+      final repo = ProgramRepository(state.db);
+      await repo.activatePacks(state.userId);
+      final runs = await repo.all(state.userId);
       if (!mounted) return;
       setState(() {
         _runs = <String, ProgramRun>{for (final r in runs) r.programId: r};
@@ -69,7 +73,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                 if (_loading) const LinearProgressIndicator(minHeight: 2),
                 Text(context.tr('pgNote'), key: const Key('pg-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
                 const SizedBox(height: 12),
-                for (final p in kPrograms)
+                for (final p in <ProgramDef>[...kPrograms, ...importedPrograms])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: GlowCard(
@@ -80,6 +84,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                         children: <Widget>[
                           Text(p.titleFor(locale), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                           const SizedBox(height: 4),
+                          if (p.imported) Text(context.tr('pgFrom').replaceAll('{name}', p.issuer!), key: Key('pg-issuer-${p.id}'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
                           Text(p.introFor(locale), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
                           const SizedBox(height: 8),
                           Text(_status(p, _runs[p.id]), key: Key('pg-status-${p.id}'), style: TextStyle(color: c.primary, fontWeight: FontWeight.w600)),
@@ -87,10 +92,17 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                       ),
                     ),
                   ),
+                Center(child: OutlinedButton.icon(key: const Key('pg-import'), onPressed: _import, icon: const Icon(Icons.download_outlined), label: Text(context.tr('pgImport')))),
                 const SizedBox(height: 24),
               ],
             ),
     );
+  }
+
+  Future<void> _import() async {
+    final state = AppState.of(context);
+    final added = await showDialog<bool>(context: context, builder: (_) => _ImportPackDialog(userId: state.userId, db: state.db));
+    if (added == true && mounted) _load();
   }
 
   String _status(ProgramDef p, ProgramRun? r) {
@@ -133,7 +145,9 @@ class _ProgramScreenState extends State<ProgramScreen> {
   Future<void> _load() async {
     final state = AppState.of(context);
     try {
-      final run = await ProgramRepository(state.db).get(state.userId, widget.programId);
+      final repo = ProgramRepository(state.db);
+      await repo.activatePacks(state.userId);
+      final run = await repo.get(state.userId, widget.programId);
       if (!mounted) return;
       setState(() {
         _run = run;
@@ -174,6 +188,15 @@ class _ProgramScreenState extends State<ProgramScreen> {
     await _load();
   }
 
+  Future<void> _removePack() async {
+    final state = AppState.of(context);
+    final nav = GoRouter.of(context);
+    final ok = await showConfirmDialog(context, title: context.tr('pgRemovePack'), message: context.tr('pgRemovePackConfirm'), confirmLabel: context.tr('pgRemovePack'));
+    if (!ok || !mounted) return;
+    await ProgramRepository(state.db).removePack(state.userId, widget.programId);
+    if (mounted) nav.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final def = _def;
@@ -191,6 +214,7 @@ class _ProgramScreenState extends State<ProgramScreen> {
           : ListView(
               children: <Widget>[
                 if (_loading) const LinearProgressIndicator(minHeight: 2),
+                if (def.imported) Text(context.tr('pgFrom').replaceAll('{name}', def.issuer!), key: const Key('pg-issuer'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
                 Text(def.introFor(locale), style: TextStyle(color: c.onSurfaceVariant, height: 1.7)),
                 const SizedBox(height: 12),
                 if (!_loading && run == null)
@@ -239,9 +263,90 @@ class _ProgramScreenState extends State<ProgramScreen> {
                   const SizedBox(height: 8),
                   if (!run.finished) Center(child: TextButton(key: const Key('pg-leave'), onPressed: _leave, child: Text(context.tr('pgLeave')))),
                 ],
+                if (def.imported) Center(child: TextButton(key: const Key('pg-remove-pack'), onPressed: _removePack, child: Text(context.tr('pgRemovePack')))),
                 const SizedBox(height: 24),
               ],
             ),
+    );
+  }
+}
+
+class _ImportPackDialog extends StatefulWidget {
+  const _ImportPackDialog({required this.userId, required this.db});
+
+  final String userId;
+  final LocalDatabase db;
+
+  @override
+  State<_ImportPackDialog> createState() => _ImportPackDialogState();
+}
+
+class _ImportPackDialogState extends State<_ImportPackDialog> {
+  final TextEditingController _text = TextEditingController();
+  ProgramPack? _pack;
+  String? _error;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _check() {
+    final r = parseProgramPack(_text.text);
+    setState(() {
+      _pack = r.pack;
+      _error = r.error == null ? null : context.tr('pgPackErr_${r.error!.name}');
+    });
+  }
+
+  Future<void> _add() async {
+    final pack = _pack;
+    if (pack == null) return;
+    final full = context.tr('pgPackFull');
+    final ok = await ProgramRepository(widget.db).importPack(widget.userId, pack);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() => _error = full.replaceAll('{n}', '$kPackMaxPerUser'));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.glowColors;
+    final pack = _pack;
+    return AlertDialog(
+      title: Text(context.tr('pgImport')),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(context.tr('pgImportNote'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+            const SizedBox(height: 8),
+            TextField(key: const Key('pg-pack-text'), controller: _text, maxLines: 6, onChanged: (_) => setState(() {
+                  _pack = null;
+                  _error = null;
+                })),
+            if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, key: const Key('pg-pack-error'), style: TextStyle(color: c.danger))),
+            if (pack != null) ...<Widget>[
+              const SizedBox(height: 8),
+              Text(context.tr('pgFrom').replaceAll('{name}', pack.issuer), key: const Key('pg-pack-issuer'), style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(pack.title, key: const Key('pg-pack-title')),
+              Text(context.tr('pgPackSteps').replaceAll('{n}', '${pack.steps.length}')),
+            ],
+          ],
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.tr('cancel'))),
+        if (pack == null)
+          FilledButton(key: const Key('pg-pack-check'), onPressed: _check, child: Text(context.tr('pgPackCheck')))
+        else
+          FilledButton(key: const Key('pg-pack-add'), onPressed: _add, child: Text(context.tr('pgPackAdd'))),
+      ],
     );
   }
 }
