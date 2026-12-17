@@ -44,6 +44,7 @@ import 'package:glowara/features/worship/quran_reader_screen.dart';
 import 'package:glowara/features/worship/worship_screen.dart';
 import 'package:glowara/core/widgets/app_lock_gate.dart';
 import 'package:glowara/features/year_review/year_review_screen.dart';
+import 'package:glowara/features/ramadan/ramadan_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// التطبيق الرئيسي.
@@ -131,6 +132,8 @@ final GoRouter _router = GoRouter(
       builder: (context, state) => const _Protected(child: CycleScreen()),
       path: '/year-review',
       builder: (context, state) => const _Protected(child: YearReviewScreen()),
+      path: '/ramadan',
+      builder: (context, state) => const _Protected(child: RamadanScreen()),
     ),
     GoRoute(
       path: '/dreams',
