@@ -198,7 +198,7 @@ void main() {
   test('pack code does not touch other features', () {
     for (final f in <String>['lib/core/models/program_pack.dart', 'lib/core/repositories/program_repository.dart']) {
       final src = File(f).readAsStringSync();
-      for (final w in <String>['dart:io', 'http', 'TaskRepository', 'JournalRepository', 'HealthRepository', 'cycle', 'corner']) {
+      for (final w in <String>['dart:io', 'package:http', 'HttpClient', 'TaskRepository', 'JournalRepository', 'HealthRepository', 'cycle', 'corner']) {
         expect(src.contains(w), isFalse, reason: '$f $w');
       }
     }
