@@ -77,6 +77,10 @@ class MoreScreen extends StatelessWidget {
         title: context.tr('rcTitle'),
         subtitle: context.tr('rcSubtitle'),
         route: '/recipes',
+        icon: Icons.dashboard_customize_outlined,
+        title: context.tr('vbTitle'),
+        subtitle: context.tr('vbSubtitle'),
+        route: '/vision',
       ),
       _MoreEntry(
         icon: Icons.auto_awesome_outlined,
