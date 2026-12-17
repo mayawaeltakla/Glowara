@@ -48,6 +48,7 @@ import 'package:glowara/features/ramadan/ramadan_screen.dart';
 import 'package:glowara/features/programs/programs_screen.dart';
 import 'package:glowara/features/hard_day/hard_day_screen.dart';
 import 'package:glowara/features/challenge/challenge_screen.dart';
+import 'package:glowara/features/recipes/recipes_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// التطبيق الرئيسي.
@@ -147,6 +148,12 @@ final GoRouter _router = GoRouter(
       builder: (context, state) => const _Protected(child: HardDayScreen()),
       path: '/challenges',
       builder: (context, state) => const _Protected(child: ChallengeScreen()),
+      path: '/recipes',
+      builder: (context, state) => const _Protected(child: RecipesScreen()),
+    ),
+    GoRoute(
+      path: '/recipes/recipe/:id',
+      builder: (context, state) => _Protected(child: RecipeScreen(recipeId: state.pathParameters['id'] ?? 'new')),
     ),
     GoRoute(
       path: '/dreams',
