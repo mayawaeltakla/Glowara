@@ -330,7 +330,7 @@ class _ImportPackDialogState extends State<_ImportPackDialog> {
                   _pack = null;
                   _error = null;
                 })),
-            if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, key: const Key('pg-pack-error'), style: TextStyle(color: c.error))),
+            if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, key: const Key('pg-pack-error'), style: TextStyle(color: c.danger))),
             if (pack != null) ...<Widget>[
               const SizedBox(height: 8),
               Text(context.tr('pgFrom').replaceAll('{name}', pack.issuer), key: const Key('pg-pack-issuer'), style: const TextStyle(fontWeight: FontWeight.w700)),

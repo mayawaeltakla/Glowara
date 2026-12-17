@@ -62,7 +62,6 @@ Future<void> _settle(WidgetTester tester) async {
 
 
 final DateTime _d1 = DateTime(2026, 12, 15);
-final DateTime _d2 = DateTime(2026, 12, 16);
 
 GoRouter _router(DateTime now) => GoRouter(
       routes: <RouteBase>[
