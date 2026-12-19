@@ -28,6 +28,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
   bool _sending = false;
   AssistantError? _error;
 
+  /// يزيد عند سحب الموافقة: رد متأخر لطلب سابق يُهمَل ولا يعيد المحادثة بعد مسحها.
+  int _generation = 0;
+
   AssistantClient _client() {
     final s = AppState.of(context);
     return AssistantClient(settings: s.settings, client: widget.client);
@@ -67,9 +70,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
   Future<void> _withdraw() async {
     await _client().setConsent(false);
     if (!mounted) return;
+    _generation++;
+    _input.clear();
     setState(() {
       _consent = false;
       _turns.clear();
+      _sending = false;
       _error = null;
     });
   }
@@ -79,6 +85,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     if (text.isEmpty || _sending) return;
     final locale = AppState.of(context).locale;
     final client = _client();
+    final generation = _generation;
     setState(() {
       _turns.add(ChatTurn(ChatRole.user, text));
       _input.clear();
@@ -86,12 +93,19 @@ class _AssistantScreenState extends State<AssistantScreen> {
       _error = null;
     });
     final r = await client.send(List<ChatTurn>.of(_turns), locale);
-    if (!mounted) return;
+    if (!mounted || generation != _generation) return;
     setState(() {
       _sending = false;
       if (r.reply != null) {
         _turns.add(ChatTurn(ChatRole.assistant, r.reply!));
       } else {
+        // فشل الإرسال: تُزال الرسالة الفاشلة من السجل وتعود إلى حقل الكتابة لإعادة المحاولة،
+        // فلا تتكوّن رسالتان متتاليتان من المستخدمة (الوكيل يشترط التناوب).
+        if (_turns.isNotEmpty && _turns.last.role == ChatRole.user) _turns.removeLast();
+        final typedMeanwhile = _input.text.trim();
+        final restored = typedMeanwhile.isEmpty ? text : '$text\n$typedMeanwhile';
+        _input.text = restored.length > kAssistantMaxChars ? restored.substring(0, kAssistantMaxChars) : restored;
+        _input.selection = TextSelection.collapsed(offset: _input.text.length);
         _error = r.error;
       }
     });

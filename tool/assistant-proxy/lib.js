@@ -6,38 +6,67 @@ export const MAX_TOTAL = 6000;
 export const MAX_BODY = 16 * 1024;
 
 /** النموذج ثابت في الشيفرة عمدًا: لا متغيّر بيئة يبدّله ولا مزوّد بديل ولا نموذج مدفوع. */
-export const MODEL = '@cf/meta/llama-3.2-3b-instruct';
+export const MODEL = '@cf/zai-org/glm-4.7-flash';
 export const MAX_OUTPUT_TOKENS = 400;
 
-// أسعار النموذج بالنيورون لكل مليون رمز (من صفحة Cloudflare Workers AI Pricing).
-export const NEURONS_PER_M_INPUT = 4625;
-export const NEURONS_PER_M_OUTPUT = 30475;
+// أسعار GLM-4.7-Flash بالنيورون لكل مليون رمز (من صفحة Cloudflare Workers AI Pricing).
+export const NEURONS_PER_M_INPUT = 5500;
+export const NEURONS_PER_M_OUTPUT = 36400;
 /** الحصة المجانية اليومية على خطة Workers Free (تُصفَّر 00:00 UTC). */
 export const FREE_DAILY_NEURONS = 10000;
+/** نترك هامشًا: لا نخطط لاستهلاك أكثر من 90% من الحصة. */
+export const FREE_BUDGET_SHARE = 0.9;
+/** عبء قالب المحادثة لكل رسالة (تقدير بالرموز). */
+const TEMPLATE_TOKENS_PER_MESSAGE = 12;
 
 /**
- * تقدير متحفّظ لأقصى نيورونات طلب واحد: كل المدخلات القصوى + تعليمات النظام بنسبة
- * رمز لكل 1.5 حرف (أسوأ من العربية الفعلية)، وكل المخرجات القصوى. تقدير لا قياس.
+ * تقدير متحفّظ جدًا لأقصى نيورونات طلب واحد، مبني على الحدود الفعلية في الكود:
+ * - المدخلات: مجموع الأحرف الأقصى (MAX_TOTAL) + أطول تعليمات نظام + عبء القالب،
+ *   بافتراض رمز واحد لكل حرف (أسوأ من العربية والإنجليزية الفعليتين).
+ * - المخرجات: MAX_OUTPUT_TOKENS كاملة (max_completion_tokens)؛ التفكير مُعطَّل فلا رموز إضافية.
+ * تقدير لا قياس؛ الحد النهائي الحقيقي هو إيقاف Cloudflare عند نفاد الحصة.
  */
 export function estimateMaxNeuronsPerRequest() {
-  const inputChars = MAX_TOTAL + systemPrompt('ar').length;
-  const inputTokens = Math.ceil(inputChars / 1.5);
+  const system = Math.max(systemPrompt('ar').length, systemPrompt('en').length);
+  const inputTokens = MAX_TOTAL + system + (MAX_MESSAGES + 1) * TEMPLATE_TOKENS_PER_MESSAGE;
   return (inputTokens * NEURONS_PER_M_INPUT + MAX_OUTPUT_TOKENS * NEURONS_PER_M_OUTPUT) / 1e6;
 }
 
-/** هل الخطأ القادم من Workers AI هو نفاد الحصة المجانية اليومية؟ (رمز 4006 عند Cloudflare) */
-export function isQuotaError(err) {
-  const text = `${err?.message ?? ''} ${err?.code ?? ''} ${typeof err === 'string' ? err : ''}`;
-  return /4006|daily free allocation|neurons?\b|quota/i.test(text);
+/** أكبر عدد طلبات يوميًا يبقي أسوأ استهلاك مقدَّر ضمن [FREE_BUDGET_SHARE] من الحصة. */
+export function maxSafeGlobalRequests() {
+  return Math.floor((FREE_DAILY_NEURONS * FREE_BUDGET_SHARE) / estimateMaxNeuronsPerRequest());
 }
 
-/** يستخرج نص الرد من أشكال استجابة Workers AI المعروفة. */
+/**
+ * هل الخطأ هو نفاد الحصة المجانية اليومية؟ الرسمي: «Account limited» رمز 3036 وHTTP 429
+ * ("You have used up your daily free allocation of 10,000 neurons").
+ * لا يخلط مع 3040 (سعة مؤقتة) ولا 5028/410 (نموذج متوقف) ولا 5035 (يتطلب خطة مدفوعة).
+ */
+export function isQuotaError(err) {
+  const text = `${err?.message ?? ''} ${err?.code ?? ''} ${typeof err === 'string' ? err : ''}`;
+  if (/\b(3040|5028|5035)\b/.test(text)) return false;
+  return /\b3036\b|daily free allocation/i.test(text);
+}
+
+/** سعة مؤقتة عند Cloudflare (3040/429): ليست نفاد حصة. */
+export function isCapacityError(err) {
+  const text = `${err?.message ?? ''} ${err?.code ?? ''} ${typeof err === 'string' ? err : ''}`;
+  return /\b3040\b|capacity temporarily exceeded/i.test(text);
+}
+
+/**
+ * يستخرج نص الرد من استجابة Workers AI. GLM-4.7-Flash يرجع شكل Chat Completions
+ * (choices[0].message.content)؛ يُقبل أيضًا شكل {response}. لا يُستعمل reasoning_content أبدًا،
+ * ولا ما قبل وسم </think> إن ظهر.
+ */
 export function extractReply(out) {
-  if (typeof out === 'string') return out.trim();
-  const direct = out?.response;
-  if (typeof direct === 'string') return direct.trim();
-  const choice = out?.choices?.[0]?.message?.content;
-  return typeof choice === 'string' ? choice.trim() : '';
+  let text = '';
+  if (typeof out === 'string') text = out;
+  else if (typeof out?.response === 'string') text = out.response;
+  else if (typeof out?.choices?.[0]?.message?.content === 'string') text = out.choices[0].message.content;
+  const cut = text.lastIndexOf('</think>');
+  if (cut >= 0) text = text.slice(cut + '</think>'.length);
+  return text.trim();
 }
 
 const ID = /^[0-9a-f]{32}$/;

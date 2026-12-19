@@ -23,6 +23,7 @@ const String kAssistantInstallIdKey = 'assistant_install_id';
 /// حدود يقبلها الوكيل (تطابق tool/assistant-proxy/lib.js).
 const int kAssistantMaxChars = 1000;
 const int kAssistantMaxMessages = 11; // رقم فردي: تبدأ وتنتهي برسالة من المستخدمة.
+const int kAssistantMaxTotal = 6000; // مجموع أحرف كل الرسائل المرسلة (MAX_TOTAL في lib.js).
 
 enum ChatRole { user, assistant }
 
@@ -82,19 +83,31 @@ class AssistantClient {
     return id;
   }
 
-  /// يجهّز الرسائل للوكيل: آخر [kAssistantMaxMessages] فقط، تبدأ بالمستخدمة وتتناوب،
-  /// ويُقصّ كل نص إلى الحد المسموح.
+  /// يجهّز الرسائل للوكيل بما يطابق `validateChat` في الوكيل:
+  /// - يقصّ كل نص إلى [kAssistantMaxChars].
+  /// - يضمن التناوب (رسالتان متتاليتان بالدور نفسه تُختزلان إلى الأحدث).
+  /// - يقتصر على آخر [kAssistantMaxMessages] رسالة.
+  /// - يحذف الأقدم عند تجاوز المجموع [kAssistantMaxTotal] حرفًا، لا الرسالة الحالية.
+  /// - يبدأ وينتهي برسالة من المستخدمة.
   static List<Map<String, String>> buildMessages(List<ChatTurn> turns) {
-    var recent = turns.length > kAssistantMaxMessages ? turns.sublist(turns.length - kAssistantMaxMessages) : turns;
+    final alternating = <ChatTurn>[];
+    for (final t in turns) {
+      if (alternating.isNotEmpty && alternating.last.role == t.role) alternating.removeLast();
+      alternating.add(t);
+    }
+    var recent = alternating.length > kAssistantMaxMessages
+        ? alternating.sublist(alternating.length - kAssistantMaxMessages)
+        : alternating;
+    String clip(String x) => x.length > kAssistantMaxChars ? x.substring(0, kAssistantMaxChars) : x;
+    int total(List<ChatTurn> l) => l.fold<int>(0, (n, t) => n + clip(t.text).length);
+    while (recent.length > 1 && total(recent) > kAssistantMaxTotal) {
+      recent = recent.sublist(1);
+    }
     while (recent.isNotEmpty && recent.first.role != ChatRole.user) {
       recent = recent.sublist(1);
     }
     return <Map<String, String>>[
-      for (final t in recent)
-        <String, String>{
-          'r': t.role == ChatRole.user ? 'user' : 'assistant',
-          'c': t.text.length > kAssistantMaxChars ? t.text.substring(0, kAssistantMaxChars) : t.text,
-        },
+      for (final t in recent) <String, String>{'r': t.role == ChatRole.user ? 'user' : 'assistant', 'c': clip(t.text)},
     ];
   }
 
@@ -116,10 +129,8 @@ class AssistantClient {
           .timeout(const Duration(seconds: 40));
       // نفدت الحصة المجانية اليومية للمزوّد: المساعد متوقف مؤقتًا حتى الغد (لا بديل مدفوعًا).
       if (res.body.contains('"quota"')) return const AssistantResult.fail(AssistantError.quota);
-      if (res.statusCode == 429) {
-        final busy = res.body.contains('"busy"');
-        return AssistantResult.fail(busy ? AssistantError.busy : AssistantError.limit);
-      }
+      if (res.body.contains('"busy"')) return const AssistantResult.fail(AssistantError.busy);
+      if (res.statusCode == 429) return const AssistantResult.fail(AssistantError.limit);
       if (res.statusCode < 200 || res.statusCode >= 300) return const AssistantResult.fail(AssistantError.unavailable);
       final reply = (jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>)['reply'];
       if (reply is! String || reply.trim().isEmpty) return const AssistantResult.fail(AssistantError.unavailable);

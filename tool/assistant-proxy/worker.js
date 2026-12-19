@@ -11,6 +11,7 @@ import {
   dayKey,
   extractReply,
   intEnv,
+  isCapacityError,
   isQuotaError,
   sha256Hex,
   systemPrompt,
@@ -60,7 +61,7 @@ export async function handle(request, env, now = new Date(), deps = {}) {
   // الحدّ الأعمّ أولًا حتى لا يُستهلك عدّاد المستخدمة عند تجاوز السقف العام.
   const perId = intEnv(env.DAILY_PER_ID, 10);
   const perIp = intEnv(env.DAILY_PER_IP, 30);
-  const global = intEnv(env.DAILY_GLOBAL, 250);
+  const global = intEnv(env.DAILY_GLOBAL, 160);
   if ((await counter('all')) > global) return json({ error: 'busy' }, 429);
   if ((await counter(ipKey)) > perIp) return json({ error: 'limit' }, 429);
   if ((await counter('id:' + id)) > perId) return json({ error: 'limit' }, 429);
@@ -69,12 +70,15 @@ export async function handle(request, env, now = new Date(), deps = {}) {
   try {
     out = await ai.run(MODEL, {
       messages: [{ role: 'system', content: systemPrompt(lang) }, ...messages],
-      max_tokens: MAX_OUTPUT_TOKENS,
+      // max_tokens مهجور لصالح max_completion_tokens. التفكير مُعطَّل (الافتراضي مفعّل) لتوفير النيورونات.
+      max_completion_tokens: MAX_OUTPUT_TOKENS,
       temperature: 0.6,
+      chat_template_kwargs: { enable_thinking: false },
     });
   } catch (err) {
     // نفاد الحصة المجانية: لا بديل مدفوعًا ولا إعادة محاولة. لا تُسرَّب تفاصيل الخطأ.
-    if (isQuotaError(err)) return json({ error: 'quota' }, 503);
+    if (isQuotaError(err)) return json({ error: 'quota' }, 429);
+    if (isCapacityError(err)) return json({ error: 'busy' }, 429);
     return json({ error: 'upstream' }, 502);
   }
   const reply = extractReply(out);

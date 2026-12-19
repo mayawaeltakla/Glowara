@@ -87,6 +87,43 @@ void main() {
     }
   });
 
+  int sumChars(List<Map<String, String>> m) => m.fold<int>(0, (n, x) => n + x['c']!.length);
+
+  test('the total of all sent characters never exceeds 6000; the oldest go first, the current message stays', () {
+    final turns = <ChatTurn>[
+      for (var i = 0; i < 10; i++) ChatTurn(i.isEven ? ChatRole.user : ChatRole.assistant, 'ب' * 900),
+      ChatTurn(ChatRole.user, 'الرسالة الحالية ${'ج' * 900}'),
+    ];
+    final m = AssistantClient.buildMessages(turns);
+    expect(sumChars(m), lessThanOrEqualTo(kAssistantMaxTotal));
+    expect(m.first['r'], 'user');
+    expect(m.last['r'], 'user');
+    expect(m.last['c'], startsWith('الرسالة الحالية'));
+    for (var i = 0; i < m.length; i++) {
+      expect(m[i]['r'], i.isEven ? 'user' : 'assistant');
+    }
+    expect(m.length, lessThan(turns.length));
+    // a long chat of maximum-size messages is also kept inside the total
+    final big = <ChatTurn>[
+      for (var i = 0; i < 30; i++) ChatTurn(i.isEven ? ChatRole.user : ChatRole.assistant, 'x' * 1000),
+      const ChatTurn(ChatRole.user, 'y'),
+    ];
+    final mb = AssistantClient.buildMessages(big);
+    expect(sumChars(mb), lessThanOrEqualTo(kAssistantMaxTotal));
+    expect(mb.length, lessThanOrEqualTo(kAssistantMaxMessages));
+    expect(mb.last['c'], 'y');
+  });
+
+  test('consecutive turns with the same role are collapsed so the proxy never sees user,user', () {
+    final m = AssistantClient.buildMessages(const <ChatTurn>[
+      ChatTurn(ChatRole.user, 'قديمة'),
+      ChatTurn(ChatRole.user, 'جديدة'),
+    ]);
+    expect(m, <Map<String, String>>[
+      <String, String>{'r': 'user', 'c': 'جديدة'},
+    ]);
+  });
+
   test('429 maps to limit or busy; other failures are clean errors and never throw', () async {
     final c = make(handler: (r) async => http.Response('{"error":"limit"}', 429));
     await c.setConsent(true);

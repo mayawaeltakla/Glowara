@@ -143,7 +143,48 @@ void main() {
     expect(await tester.runAsync(() => state.settings.get<String>(kAssistantConsentKey)), '0');
   });
 
-  testWidgets('a limit reply shows a gentle message and keeps the typed turn', (tester) async {
+  testWidgets('a failed send removes the failed turn, restores the text and a retry keeps the roles alternating', (tester) async {
+    AssistantClient.debugEndpoint = _url;
+    final state = (await tester.runAsync(_state))!;
+    await tester.runAsync(() => state.settings.set(kAssistantConsentKey, '1'));
+    final bodies = <List<Map<String, dynamic>>>[];
+    var call = 0;
+    final mock = MockClient((req) async {
+      call++;
+      final m = ((jsonDecode(req.body) as Map<String, dynamic>)['m'] as List<dynamic>).cast<Map<String, dynamic>>();
+      bodies.add(m);
+      if (call == 2) throw http.ClientException('offline'); // the second message fails
+      return http.Response(jsonEncode(<String, String>{'reply': 'ردّ $call'}), 200);
+    });
+    await _pump(tester, state, client: mock);
+    Future<void> say(String t) async {
+      await tester.enterText(find.byKey(const Key('as-input')), t);
+      await tester.tap(find.byKey(const Key('as-send')));
+      await _settle(tester);
+    }
+
+    await say('الأولى'); // ok
+    await say('الثانية'); // fails
+    expect(find.byKey(const Key('as-error')), findsOneWidget);
+    expect(find.text('الثانية'), findsOneWidget, reason: 'the text is back in the input field only');
+    expect(tester.widget<TextField>(find.byKey(const Key('as-input'))).controller!.text, 'الثانية');
+    expect(find.text('الأولى'), findsOneWidget, reason: 'earlier successful turns are kept');
+    expect(find.text('ردّ 1'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('as-send'))); // retry with the restored text
+    await _settle(tester);
+    expect(bodies.length, 3);
+    for (final m in bodies) {
+      for (var i = 0; i < m.length; i++) {
+        expect(m[i]['r'], i.isEven ? 'user' : 'assistant', reason: 'roles alternate in every request: $m');
+      }
+      expect(m.last['r'], 'user');
+    }
+    expect(bodies[2].map((x) => x['c']).toList(), <String>['الأولى', 'ردّ 1', 'الثانية']);
+    expect(find.byKey(const Key('as-error')), findsNothing);
+  });
+
+  testWidgets('a limit reply shows a gentle message and puts the typed text back', (tester) async {
     AssistantClient.debugEndpoint = _url;
     final state = (await tester.runAsync(_state))!;
     await tester.runAsync(() => state.settings.set(kAssistantConsentKey, '1'));
@@ -154,13 +195,31 @@ void main() {
     await _settle(tester);
     expect(find.byKey(const Key('as-error')), findsOneWidget);
     expect(find.textContaining('الحد اليومي'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byKey(const Key('as-input'))).controller!.text, 'مرحبا');
+  });
+
+  testWidgets('withdrawing consent also clears the unsent text in the input field', (tester) async {
+    AssistantClient.debugEndpoint = _url;
+    final state = (await tester.runAsync(_state))!;
+    await tester.runAsync(() => state.settings.set(kAssistantConsentKey, '1'));
+    final mock = MockClient((req) async => http.Response(jsonEncode(<String, String>{'reply': 'ok'}), 200));
+    await _pump(tester, state, client: mock);
+    await tester.enterText(find.byKey(const Key('as-input')), 'نص لم يُرسَل');
+    await tester.ensureVisible(find.byKey(const Key('as-withdraw')));
+    await tester.tap(find.byKey(const Key('as-withdraw')));
+    await _settle(tester);
+    expect(find.byKey(const Key('as-consent')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('as-consent-yes')));
+    await _settle(tester);
+    expect(tester.widget<TextField>(find.byKey(const Key('as-input'))).controller!.text, isEmpty);
+    expect(find.text('نص لم يُرسَل'), findsNothing);
   });
 
   testWidgets('when the free quota is used up the screen says the assistant is temporarily unavailable', (tester) async {
     AssistantClient.debugEndpoint = _url;
     final state = (await tester.runAsync(_state))!;
     await tester.runAsync(() => state.settings.set(kAssistantConsentKey, '1'));
-    final mock = MockClient((req) async => http.Response('{"error":"quota"}', 503));
+    final mock = MockClient((req) async => http.Response('{"error":"quota"}', 429));
     await _pump(tester, state, client: mock);
     await tester.enterText(find.byKey(const Key('as-input')), 'مرحبا');
     await tester.tap(find.byKey(const Key('as-send')));
