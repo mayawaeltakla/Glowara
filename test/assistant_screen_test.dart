@@ -178,7 +178,7 @@ void main() {
       }
       expect(m.last['r'], 'user');
     }
-    expect(bodies[2].map((x) => x['c']).toList(), <String>['الأولى', 'ردّ 1', 'الثانية']);
+    expect(bodies[2].map((x) => x['c']).toList(), <String>['الأولى', 'ردّ 1', 'الثانية'], reason: 'all requests: $bodies');
     expect(find.byKey(const Key('as-error')), findsNothing);
   });
 
