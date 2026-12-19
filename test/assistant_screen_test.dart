@@ -166,10 +166,13 @@ void main() {
     await say('الأولى'); // ok
     await say('الثانية'); // fails
     expect(find.byKey(const Key('as-error')), findsOneWidget);
-    expect(find.text('الثانية'), findsOneWidget, reason: 'the text is back in the input field only');
-    expect(tester.widget<TextField>(find.byKey(const Key('as-input'))).controller!.text, 'الثانية');
-    expect(find.text('الأولى'), findsOneWidget, reason: 'earlier successful turns are kept');
-    expect(find.text('ردّ 1'), findsOneWidget);
+    String bubble(int i) => tester
+        .widget<SelectableText>(find.descendant(of: find.byKey(Key('as-bubble-$i')), matching: find.byType(SelectableText)))
+        .data!;
+    expect(tester.widget<TextField>(find.byKey(const Key('as-input'))).controller!.text, 'الثانية', reason: 'the text is back in the input field');
+    expect(find.byKey(const Key('as-bubble-2')), findsNothing, reason: 'the failed turn is not left in the history');
+    expect(bubble(0), 'الأولى', reason: 'earlier successful turns are kept');
+    expect(bubble(1), 'ردّ 1');
 
     await tester.tap(find.byKey(const Key('as-send'))); // retry with the restored text
     await _settle(tester);
