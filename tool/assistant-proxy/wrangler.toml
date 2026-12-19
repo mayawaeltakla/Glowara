@@ -1,0 +1,21 @@
+name = "glowara-assistant"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# Cloudflare Workers AI: يُستدعى عبر env.AI.run(). لا مفتاح API ولا سرّ.
+[ai]
+binding = "AI"
+
+# ضعي معرّف قاعدة D1 هنا بعد إنشائها (انظر README_AR.md). لا تضعي أي سرّ في هذا الملف.
+[[d1_databases]]
+binding = "DB"
+database_name = "glowara-assistant"
+database_id = "PUT_YOUR_D1_DATABASE_ID_HERE"
+
+# حدود يومية (تُصفَّر بتاريخ UTC). الإجمالي 160 مختار ليبقى أسوأ استهلاك مقدَّر
+# (≈ 55 نيورون للطلب) أقل من 90% من 10,000 نيورون (الحصة المجانية). لا ترفعيه دون
+# إعادة الحساب في README_AR.md (يوجد اختبار يفشل إن تجاوز الحدّ الآمن).
+[vars]
+DAILY_PER_ID = "10"
+DAILY_PER_IP = "30"
+DAILY_GLOBAL = "160"

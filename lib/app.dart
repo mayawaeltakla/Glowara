@@ -10,6 +10,7 @@ import 'package:glowara/core/utils/date_utils.dart';
 import 'package:glowara/features/academy/academy_practice_screen.dart';
 import 'package:glowara/features/academy/academy_screen.dart';
 import 'package:glowara/features/academy/academy_unit_screen.dart';
+import 'package:glowara/features/assistant/assistant_screen.dart';
 import 'package:glowara/features/moment/moment_screen.dart';
 import 'package:glowara/features/auth/auth_screens.dart';
 import 'package:glowara/features/calendar/month_calendar_screen.dart';
@@ -122,6 +123,10 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/moment',
       builder: (context, state) => const _Protected(child: MomentScreen()),
+    ),
+    GoRoute(
+      path: '/assistant',
+      builder: (context, state) => const _Protected(child: AssistantScreen()),
     ),
     GoRoute(
       path: '/insights',
