@@ -154,7 +154,8 @@ void main() {
       final m = ((jsonDecode(req.body) as Map<String, dynamic>)['m'] as List<dynamic>).cast<Map<String, dynamic>>();
       bodies.add(m);
       if (call == 2) throw http.ClientException('offline'); // the second message fails
-      return http.Response(jsonEncode(<String, String>{'reply': 'ردّ $call'}), 200);
+      // الجسم عربي: نرسله بترميز UTF-8 صريح (http.Response النصّي يفترض latin1 بلا charset).
+      return http.Response.bytes(utf8.encode(jsonEncode(<String, String>{'reply': 'ردّ $call'})), 200, headers: const <String, String>{'content-type': 'application/json; charset=utf-8'});
     });
     await _pump(tester, state, client: mock);
     Future<void> say(String t) async {
