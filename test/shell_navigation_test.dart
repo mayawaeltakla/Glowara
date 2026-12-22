@@ -21,6 +21,7 @@ import 'package:glowara/core/theme/app_theme.dart';
 import 'package:glowara/features/calendar/tasks_screen.dart';
 import 'package:glowara/features/explore/explore_screen.dart';
 import 'package:glowara/features/home/home_screen.dart';
+import 'package:glowara/features/search/search_screen.dart';
 import 'package:glowara/features/suggest/suggest_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -172,6 +173,53 @@ void main() {
       findsOneWidget,
       reason: 'location after back: ${router.routeInformationProvider.value.uri}',
     );
+  });
+
+  testWidgets('search page opens from Today, finds a section and opens it', (tester) async {
+    await _pumpApp(tester, state);
+    await tester.tap(find.byKey(const Key('search-entry')));
+    await _settle(tester);
+    expect(find.byType(SearchScreen), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('search-field')), 'اقترحي');
+    await tester.pump();
+    expect(find.byKey(const Key('search-/suggest')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('search-/suggest')));
+    await _settle(tester);
+    expect(find.byType(SuggestScreen), findsOneWidget);
+  });
+
+  testWidgets('wide screens use the sidebar instead of the bottom dock', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = createAppRouter();
+    await tester.pumpWidget(
+      AppStateProvider(
+        state: state,
+        child: MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('ar'),
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+            AppLocalizationsDelegate(),
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppThemes.material('serene', Brightness.light, locale: 'ar', webFonts: false),
+          builder: (context, child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+    await _settle(tester);
+    expect(find.byKey(const Key('sidebar-0')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sidebar-4')));
+    await _settle(tester);
+    expect(find.byType(ExploreScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   // الصفحة نفسها بكل لوحة ونمط ولغة وعرض ضيق وتكبير خط: بلا overflow ولا استثناءات.

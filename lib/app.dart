@@ -36,6 +36,7 @@ import 'package:glowara/features/library/book_screen.dart';
 import 'package:glowara/features/library/library_screen.dart';
 import 'package:glowara/features/milestones/milestones_screen.dart';
 import 'package:glowara/features/explore/explore_screen.dart';
+import 'package:glowara/features/search/search_screen.dart';
 import 'package:glowara/features/nutrition/nutrition_screen.dart';
 import 'package:glowara/features/progress/progress_screen.dart';
 import 'package:glowara/features/routines/routine_edit_screen.dart';
@@ -127,6 +128,10 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
           GoRoute(path: '/explore', builder: (context, state) => const _TabBack(child: ExploreScreen())),
         ]),
       ],
+    ),
+    GoRoute(
+      path: '/search',
+      builder: (context, state) => const _Protected(child: SearchScreen()),
     ),
     GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
     GoRoute(path: '/signup', builder: (context, state) => const SignupScreen()),
@@ -369,18 +374,43 @@ class HomeShell extends StatelessWidget {
     shell.goBranch(i, initialLocation: i == shell.currentIndex);
   }
 
+  /// من هذا العرض فما فوق تُستبدل الكبسولة السفلية بقائمة جانبية (ويب/لوحي).
+  static const double sidebarBreakpoint = 840;
+
   @override
   Widget build(BuildContext context) {
     final c = context.glowColors;
+    final labels = <String>[for (final d in tabs) context.tr(d.labelKey)];
+    final icons = <IconData>[for (final d in tabs) d.icon];
+    final selectedIcons = <IconData>[for (final d in tabs) d.selectedIcon];
+    final wide = MediaQuery.sizeOf(context).width >= sidebarBreakpoint;
+    if (wide) {
+      return Scaffold(
+        backgroundColor: c.scaffold,
+        body: Row(
+          children: <Widget>[
+            _GlowSidebar(
+              index: shell.currentIndex,
+              onSelect: _select,
+              labels: labels,
+              icons: icons,
+              selectedIcons: selectedIcons,
+            ),
+            VerticalDivider(width: 1, thickness: 1, color: c.border),
+            Expanded(child: shell),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: c.scaffold,
       body: shell,
       bottomNavigationBar: _GlowDock(
         index: shell.currentIndex,
         onSelect: _select,
-        labels: <String>[for (final d in tabs) context.tr(d.labelKey)],
-        icons: <IconData>[for (final d in tabs) d.icon],
-        selectedIcons: <IconData>[for (final d in tabs) d.selectedIcon],
+        labels: labels,
+        icons: icons,
+        selectedIcons: selectedIcons,
       ),
     );
   }
@@ -402,6 +432,130 @@ class _TabBack extends StatelessWidget {
         return true;
       },
       child: child,
+    );
+  }
+}
+
+/// القائمة الجانبية للشاشات الواسعة: اسم التطبيق، بحث، ثم التبويبات الخمسة.
+class _GlowSidebar extends StatelessWidget {
+  const _GlowSidebar({
+    required this.index,
+    required this.onSelect,
+    required this.labels,
+    required this.icons,
+    required this.selectedIcons,
+  });
+
+  final int index;
+  final ValueChanged<int> onSelect;
+  final List<String> labels;
+  final List<IconData> icons;
+  final List<IconData> selectedIcons;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.glowColors;
+    return SizedBox(
+      width: 248,
+      child: ColoredBox(
+        color: c.surface,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(GlowSpace.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: GlowSpace.sm,
+                    vertical: GlowSpace.md,
+                  ),
+                  child: Text(
+                    'Glowara',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: c.primary,
+                    ),
+                  ),
+                ),
+                const SearchEntryBar(),
+                const SizedBox(height: GlowSpace.lg),
+                for (var i = 0; i < labels.length; i++)
+                  _SidebarItem(
+                    key: Key('sidebar-$i'),
+                    label: labels[i],
+                    icon: i == index ? selectedIcons[i] : icons[i],
+                    selected: i == index,
+                    onTap: () => onSelect(i),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SidebarItem extends StatelessWidget {
+  const _SidebarItem({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.glowColors;
+    final color = selected ? c.primary : c.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: GlowSpace.xs),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        excludeSemantics: true,
+        child: Material(
+          color: selected ? c.primaryContainer : Colors.transparent,
+          borderRadius: BorderRadius.circular(GlowRadius.md),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(GlowRadius.md),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: GlowSpace.md,
+                vertical: GlowSpace.md,
+              ),
+              child: Row(
+                children: <Widget>[
+                  Icon(icon, size: 22, color: color),
+                  const SizedBox(width: GlowSpace.md),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: GlowType.rowTitle,
+                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        color: selected ? c.primary : c.onSurface,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
