@@ -4,8 +4,10 @@ library glowara.app;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
+import 'package:glowara/core/navigation/glow_nav.dart';
 import 'package:glowara/core/state/app_state.dart';
 import 'package:glowara/core/theme/app_theme.dart';
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:glowara/core/utils/date_utils.dart';
 import 'package:glowara/features/academy/academy_practice_screen.dart';
 import 'package:glowara/features/academy/academy_screen.dart';
@@ -33,7 +35,7 @@ import 'package:glowara/features/language/quiz_screen.dart';
 import 'package:glowara/features/library/book_screen.dart';
 import 'package:glowara/features/library/library_screen.dart';
 import 'package:glowara/features/milestones/milestones_screen.dart';
-import 'package:glowara/features/more/more_screen.dart';
+import 'package:glowara/features/explore/explore_screen.dart';
 import 'package:glowara/features/nutrition/nutrition_screen.dart';
 import 'package:glowara/features/progress/progress_screen.dart';
 import 'package:glowara/features/routines/routine_edit_screen.dart';
@@ -91,11 +93,40 @@ class GlowaraApp extends StatelessWidget {
 }
 
 /// مسارات التطبيق.
-final GoRouter _router = GoRouter(
+final GoRouter _router = createAppRouter();
+
+/// ينشئ موجّه التطبيق (منفصل ليُختبر بموجّه مستقل).
+@visibleForTesting
+GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
   routes: <RouteBase>[
-    GoRoute(
-      path: '/',
-      builder: (context, state) => const _AuthGate(),
+    // التبويبات الخمسة: وجهات حقيقية في قوقعة واحدة. المسارات القديمة
+    // (/worship و/tasks و/care) تعمل كما كانت وتفتح التبويب نفسه.
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => _Protected(child: HomeShell(shell: shell)),
+      branches: <StatefulShellBranch>[
+        StatefulShellBranch(routes: <RouteBase>[
+          GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+        ]),
+        StatefulShellBranch(routes: <RouteBase>[
+          GoRoute(path: '/worship', builder: (context, state) => const WorshipScreen()),
+        ]),
+        StatefulShellBranch(routes: <RouteBase>[
+          GoRoute(
+            path: '/tasks',
+            // `?day=YYYY-MM-DD` يفتح الشاشة على يوم معيّن (من التقويم الشهري).
+            builder: (context, state) {
+              final day = state.uri.queryParameters['day'];
+              return TasksScreen(key: ValueKey<String?>(day), initialDay: parseDateKey(day));
+            },
+          ),
+        ]),
+        StatefulShellBranch(routes: <RouteBase>[
+          GoRoute(path: '/care', builder: (context, state) => const CareScreen()),
+        ]),
+        StatefulShellBranch(routes: <RouteBase>[
+          GoRoute(path: '/explore', builder: (context, state) => const ExploreScreen()),
+        ]),
+      ],
     ),
     GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
     GoRoute(path: '/signup', builder: (context, state) => const SignupScreen()),
@@ -107,13 +138,6 @@ final GoRouter _router = GoRouter(
       path: '/study/:id',
       builder: (context, state) => _Protected(
         child: SubjectDetailScreen(subjectId: state.pathParameters['id']!),
-      ),
-    ),
-    GoRoute(
-      path: '/tasks',
-      // `?day=YYYY-MM-DD` يفتح الشاشة على يوم معيّن (من التقويم الشهري).
-      builder: (context, state) => _Protected(
-        child: TasksScreen(initialDay: parseDateKey(state.uri.queryParameters['day'])),
       ),
     ),
     GoRoute(
@@ -271,14 +295,6 @@ final GoRouter _router = GoRouter(
       builder: (context, state) => const _Protected(child: MonthCalendarScreen()),
     ),
     GoRoute(
-      path: '/worship',
-      builder: (context, state) => const _Protected(child: WorshipScreen()),
-    ),
-    GoRoute(
-      path: '/care',
-      builder: (context, state) => const _Protected(child: CareScreen()),
-    ),
-    GoRoute(
       path: '/health',
       builder: (context, state) => const _Protected(child: HealthScreen()),
     ),
@@ -313,7 +329,7 @@ final GoRouter _router = GoRouter(
       builder: (context, state) => const _Protected(child: QuranReaderScreen()),
     ),
   ],
-  initialLocation: '/',
+  initialLocation: initialLocation,
 );
 
 class _Protected extends StatelessWidget {
@@ -331,67 +347,46 @@ class _Protected extends StatelessWidget {
   }
 }
 
-class _AuthGate extends StatelessWidget {
-  const _AuthGate();
+/// القوقعة الرئيسية ذات التبويبات الخمسة (اليوم، عبادتي، تخطيطي، عنايتي، استكشاف).
+///
+/// كل تبويب فرع في go_router له حالته الخاصة، فلا تظهر شاشة التبويب نسخةً ثانية
+/// فوقه، ويعمل زر الرجوع بالترتيب: من أي تبويب إلى «اليوم» ثم الخروج.
+class HomeShell extends StatelessWidget {
+  const HomeShell({super.key, required this.shell});
 
-  @override
-  Widget build(BuildContext context) {
-    final state = AppState.of(context);
-    if (state.isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-    if (!state.isLoggedIn) return const WelcomeScreen();
-    return const HomeShell();
+  final StatefulNavigationShell shell;
+
+  static const List<GlowDomain> tabs = <GlowDomain>[
+    GlowDomain.today,
+    GlowDomain.worship,
+    GlowDomain.plan,
+    GlowDomain.care,
+    GlowDomain.explore,
+  ];
+
+  void _select(int i) {
+    if (i == 0 && shell.currentIndex != 0) homeFocusTick.value++;
+    shell.goBranch(i, initialLocation: i == shell.currentIndex);
   }
-}
-
-/// القوقعة الرئيسية ذات التبويبات الخمسة.
-class HomeShell extends StatefulWidget {
-  const HomeShell({super.key});
-
-  @override
-  State<HomeShell> createState() => _HomeShellState();
-}
-
-class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final c = context.glowColors;
-    final pages = <Widget>[
-      const HomeScreen(),
-      const WorshipScreen(),
-      const TasksScreen(),
-      const CareScreen(),
-      const MoreScreen(),
-    ];
-    final labels = <String>[l10n.home, l10n.worship, l10n.tasks, l10n.selfCare, l10n.more];
-    final icons = <IconData>[
-      Icons.spa_outlined,
-      Icons.mosque_outlined,
-      Icons.task_alt,
-      Icons.favorite_border,
-      Icons.grid_view_rounded,
-    ];
-    final selectedIcons = <IconData>[
-      Icons.spa,
-      Icons.mosque,
-      Icons.task_alt,
-      Icons.favorite,
-      Icons.grid_view_rounded,
-    ];
-
-    return Scaffold(
-      backgroundColor: c.scaffold,
-      body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: _GlowDock(
-        index: _index,
-        onSelect: (i) => setState(() => _index = i),
-        labels: labels,
-        icons: icons,
-        selectedIcons: selectedIcons,
+    return PopScope(
+      canPop: shell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _select(0);
+      },
+      child: Scaffold(
+        backgroundColor: c.scaffold,
+        body: shell,
+        bottomNavigationBar: _GlowDock(
+          index: shell.currentIndex,
+          onSelect: _select,
+          labels: <String>[for (final d in tabs) context.tr(d.labelKey)],
+          icons: <IconData>[for (final d in tabs) d.icon],
+          selectedIcons: <IconData>[for (final d in tabs) d.selectedIcon],
+        ),
       ),
     );
   }
@@ -431,7 +426,7 @@ class _GlowDock extends StatelessWidget {
                 color: c.surface.withValues(alpha: light ? 0.94 : 0.96),
                 borderRadius: BorderRadius.circular(GlowRadius.sheet),
                 border: Border.all(
-                  color: light ? Colors.white.withValues(alpha: 0.7) : c.border,
+                  color: light ? c.surface.withValues(alpha: 0.7) : c.border,
                 ),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
@@ -500,7 +495,7 @@ class _DockItem extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: GlowType.caption,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 color: color,
               ),

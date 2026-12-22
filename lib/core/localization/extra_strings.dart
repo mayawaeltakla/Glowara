@@ -4,6 +4,19 @@ library glowara.localization.extra;
 
 const Map<String, Map<String, String>> extraStrings = <String, Map<String, String>>{
   'ar': <String, String>{
+    // مجالات التطبيق والتنقل
+    'domToday': 'اليوم',
+    'domWorship': 'عبادتي',
+    'domPlan': 'تخطيطي',
+    'domCare': 'عنايتي',
+    'domExplore': 'استكشاف',
+    'domPrivate': 'مساحتي الخاصة',
+    'domLearn': 'التعلّم',
+    'domReview': 'المراجعات',
+    'domApp': 'التطبيق',
+    'exSub': 'كل ما في غلوارا في مكان واحد، مرتبًا حسب المجال.',
+    'exPrivateNote': 'أقسام شخصية وهادئة.',
+    'exSuggestSub': 'شاركي ما تتمنين رؤيته',
     // عام
     'confirm': 'تأكيد',
     'optional': 'اختياري',
@@ -1155,6 +1168,19 @@ const Map<String, Map<String, String>> extraStrings = <String, Map<String, Strin
     'ucSettingsSub': 'يرسل رقمًا عشوائيًا مرة في اليوم مع النسخة والمنصة واللغة فقط. لا بياناتك.',
   },
   'en': <String, String>{
+    // App domains and navigation
+    'domToday': 'Today',
+    'domWorship': 'Worship',
+    'domPlan': 'Plan',
+    'domCare': 'Care',
+    'domExplore': 'Explore',
+    'domPrivate': 'My private space',
+    'domLearn': 'Learning',
+    'domReview': 'Reviews',
+    'domApp': 'App',
+    'exSub': 'Everything in Glowara in one place, grouped by area.',
+    'exPrivateNote': 'Quiet, personal sections.',
+    'exSuggestSub': 'Share what you would like to see',
     // General
     'confirm': 'Confirm',
     'optional': 'Optional',

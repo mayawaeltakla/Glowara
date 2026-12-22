@@ -9,6 +9,7 @@ import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
 import 'package:glowara/core/models/home_layout.dart';
 import 'package:glowara/core/models/weekly_reset_models.dart';
+import 'package:glowara/core/navigation/glow_nav.dart';
 import 'package:glowara/core/repositories/weekly_reset_repository.dart';
 import 'package:glowara/core/services/usage_counter.dart';
 import 'package:glowara/core/services/widget_sync.dart';
@@ -173,8 +174,30 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _open(String route) async {
+    // التبويبات (العبادات/المهام/العناية) تُبدَّل إليها دون نسخة ثانية فوق الرئيسية.
+    if (isTabRoute(route)) {
+      await openRoute(context, route);
+      return;
+    }
     await context.push(route);
     if (mounted) _load();
+  }
+
+  /// عند العودة إلى تبويب «اليوم» من تبويب آخر تُحدَّث بياناتها.
+  void _onFocusTick() {
+    if (mounted && _didLoad) _load();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    homeFocusTick.addListener(_onFocusTick);
+  }
+
+  @override
+  void dispose() {
+    homeFocusTick.removeListener(_onFocusTick);
+    super.dispose();
   }
 
   Future<void> _toggleTask(TaskItem task) async {

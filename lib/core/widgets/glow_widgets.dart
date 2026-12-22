@@ -4,6 +4,7 @@ library glowara.widgets;
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/theme/app_theme.dart';
+import 'package:glowara/core/theme/glow_domains.dart';
 
 /// صفحة فرعية موحّدة (AppBar + محتوى).
 class GlowPage extends StatelessWidget {
@@ -581,6 +582,229 @@ class GlowEmblem extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// شارة أيقونة مستديرة الزوايا بنبرة لون من اللوحة الحالية.
+class GlowIconBadge extends StatelessWidget {
+  const GlowIconBadge({
+    super.key,
+    required this.icon,
+    this.tone,
+    this.size = 40,
+  });
+
+  final IconData icon;
+
+  /// لون النبرة؛ الافتراضي اللون الأساسي للوحة.
+  final Color? tone;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.glowColors;
+    final colors = glowBadgeColors(c, tone ?? c.primary);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: colors.background,
+        borderRadius: BorderRadius.circular(size * 0.3),
+      ),
+      alignment: Alignment.center,
+      child: ExcludeSemantics(
+        child: Icon(icon, color: colors.foreground, size: size * 0.5),
+      ),
+    );
+  }
+}
+
+/// صف قائمة موحّد: شارة أيقونة + عنوان + وصف + سهم. ارتفاع لمس لا يقل عن 56.
+class GlowListRow extends StatelessWidget {
+  const GlowListRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.onTap,
+    this.tone,
+    this.trailing,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+  final Color? tone;
+
+  /// بديل السهم الافتراضي (مثلًا مفتاح تبديل).
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.glowColors;
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: GlowSpace.lg,
+          vertical: GlowSpace.md,
+        ),
+        child: Row(
+          children: <Widget>[
+            GlowIconBadge(icon: icon, tone: tone),
+            const SizedBox(width: GlowSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: GlowType.rowTitle,
+                      fontWeight: FontWeight.w700,
+                      color: c.onSurface,
+                    ),
+                  ),
+                  if (subtitle != null && subtitle!.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: GlowType.secondary,
+                        color: c.onSurfaceVariant,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (trailing != null)
+              trailing!
+            else if (onTap != null) ...<Widget>[
+              const SizedBox(width: GlowSpace.sm),
+              Icon(Icons.chevron_right, color: c.onSurfaceVariant, size: 22),
+            ],
+          ],
+        ),
+      ),
+    );
+    if (onTap == null) return row;
+    return Semantics(
+      button: true,
+      child: InkWell(onTap: onTap, child: row),
+    );
+  }
+}
+
+/// بطاقة تجمع عدّة صفوف بفواصل رفيعة (مجموعة واحدة).
+class GlowGroupCard extends StatelessWidget {
+  const GlowGroupCard({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.glowColors;
+    final radius = BorderRadius.circular(GlowRadius.card);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: <BoxShadow>[
+          BoxShadow(color: c.shadow, blurRadius: 24, offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Material(
+        color: c.surface,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: c.border.withValues(alpha: 0.8)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (var i = 0; i < children.length; i++) ...<Widget>[
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: GlowSpace.lg + 40 + GlowSpace.md,
+                  color: c.border.withValues(alpha: 0.6),
+                ),
+              children[i],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// رأس مجموعة: أيقونة المجال + اسمه + وصف قصير اختياري.
+class GlowGroupHeader extends StatelessWidget {
+  const GlowGroupHeader({
+    super.key,
+    required this.domain,
+    this.note,
+  });
+
+  final GlowDomain domain;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.glowColors;
+    final colors = glowBadgeColors(c, domain.tone(c));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        GlowSpace.xs,
+        GlowSpace.xl,
+        GlowSpace.xs,
+        GlowSpace.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Row(
+              children: <Widget>[
+                Icon(domain.icon, size: 18, color: colors.foreground),
+                const SizedBox(width: GlowSpace.sm),
+                Expanded(
+                  child: Text(
+                    context.tr(domain.labelKey),
+                    style: TextStyle(
+                      fontSize: GlowType.groupTitle,
+                      fontWeight: FontWeight.w800,
+                      color: c.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (note != null && note!.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 2),
+            Text(
+              note!,
+              style: TextStyle(
+                fontSize: GlowType.caption,
+                color: c.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

@@ -3,6 +3,7 @@
 library glowara.feature.dashboard;
 
 import 'package:flutter/material.dart';
+import 'package:glowara/core/navigation/glow_nav.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/dashboard_models.dart';
 import 'package:glowara/core/repositories/dashboard_repository.dart';
@@ -64,6 +65,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _open(String route) async {
+    if (isTabRoute(route)) {
+      await openRoute(context, route);
+      return;
+    }
     await context.push(route);
     if (mounted) _load();
   }

@@ -4,6 +4,7 @@ library glowara.feature.calendar.month_calendar;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:glowara/core/navigation/glow_nav.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/calendar_models.dart';
 import 'package:glowara/core/repositories/calendar_repository.dart';
@@ -115,6 +116,10 @@ class _MonthCalendarScreenState extends State<MonthCalendarScreen> {
   }
 
   Future<void> _open(String route) async {
+    if (isTabRoute(route)) {
+      await openRoute(context, route);
+      return;
+    }
     await context.push(route);
     if (!mounted) return;
     // قد يكون الشهر تغيّر في القسم الأصلي (إضافة مهمة مثلًا).
