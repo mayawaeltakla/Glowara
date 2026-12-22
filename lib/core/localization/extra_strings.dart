@@ -5,6 +5,9 @@ library glowara.localization.extra;
 const Map<String, Map<String, String>> extraStrings = <String, Map<String, String>>{
   'ar': <String, String>{
     // مجالات التطبيق والتنقل
+    'srTitle': 'بحث',
+    'srHint': 'إلى أين تريدين الذهاب؟',
+    'srNone': 'لا يوجد قسم بهذا الاسم.',
     'domToday': 'اليوم',
     'domWorship': 'عبادتي',
     'domPlan': 'تخطيطي',
@@ -1169,6 +1172,9 @@ const Map<String, Map<String, String>> extraStrings = <String, Map<String, Strin
   },
   'en': <String, String>{
     // App domains and navigation
+    'srTitle': 'Search',
+    'srHint': 'Where do you want to go?',
+    'srNone': 'No section with that name.',
     'domToday': 'Today',
     'domWorship': 'Worship',
     'domPlan': 'Plan',

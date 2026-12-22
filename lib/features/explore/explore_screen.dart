@@ -12,6 +12,7 @@ import 'package:glowara/core/state/app_state.dart';
 import 'package:glowara/core/theme/app_theme.dart';
 import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:glowara/core/widgets/glow_widgets.dart';
+import 'package:glowara/features/search/search_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// ميزة واحدة في «استكشاف».
@@ -277,6 +278,8 @@ class ExploreScreen extends StatelessWidget {
             ),
             children: <Widget>[
               _AccountCard(state: state),
+              const SizedBox(height: GlowSpace.md),
+              const SearchEntryBar(),
               const SizedBox(height: GlowSpace.md),
               Text(
                 context.tr('exSub'),

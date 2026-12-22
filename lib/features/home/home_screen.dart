@@ -18,6 +18,7 @@ import 'package:glowara/core/theme/app_theme.dart';
 import 'package:glowara/core/utils/date_utils.dart';
 import 'package:glowara/core/widgets/glow_widgets.dart';
 import 'package:glowara/features/calendar/calendar_layout.dart';
+import 'package:glowara/features/search/search_screen.dart';
 import 'package:glowara/features/worship/adhkar_screen.dart' show doneFlagKey;
 import 'package:glowara/features/worship/dua_screen.dart' show kDuas;
 import 'package:go_router/go_router.dart';
@@ -668,6 +669,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     context.tr('homeProgressHint'),
                     style: TextStyle(color: c.onSurfaceVariant, fontSize: 13),
                   ),
+                  const SizedBox(height: 14),
+                  const SearchEntryBar(),
                   const SizedBox(height: 18),
 
                   if (_offerReset && _resetWeek != null) ...<Widget>[
