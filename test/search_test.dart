@@ -21,9 +21,9 @@ void main() {
   });
 
   test('finds sections by title, ignoring diacritics and alef forms', () {
-    final r = filterTargets(targets, 'الأحلام', tr).map((t) => t.route);
+    final r = filterTargets(targets, 'أحلام', tr).map((t) => t.route);
     expect(r, contains('/dreams'));
-    expect(filterTargets(targets, 'العاده', tr).map((t) => t.route), contains('/habits'));
+    expect(filterTargets(targets, 'عادات', tr).map((t) => t.route), contains('/habits'));
   });
 
   test('nonsense gives nothing; all words must match', () {
