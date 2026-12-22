@@ -395,12 +395,11 @@ class _TabBack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
+    return BackButtonListener(
+      onBackButtonPressed: () async {
         homeFocusTick.value++;
         context.go('/');
+        return true;
       },
       child: child,
     );
