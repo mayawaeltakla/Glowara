@@ -1,7 +1,6 @@
 /// تنقل موحّد: التبويبات الخمسة وجهات تُبدَّل بينها (go)، وكل ما عداها صفحات تُدفع (push).
 library glowara.navigation;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
