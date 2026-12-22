@@ -72,7 +72,7 @@ Future<void> _settle(WidgetTester tester) async {
 
 
 
-final DateTime _now = DateTime(2026, 12, 15, 10);
+final DateTime _now = DateTime(2036, 12, 15, 10);
 
 GoRouter _router() => GoRouter(
       routes: <RouteBase>[
@@ -82,7 +82,7 @@ GoRouter _router() => GoRouter(
           builder: (context, state) => AppointmentScreen(
             appointmentId: state.pathParameters['id'] ?? 'new',
             now: _now,
-            debugPickDate: (_) async => DateTime(2026, 12, 20),
+            debugPickDate: (_) async => DateTime(2036, 12, 20),
             debugPickTime: (_) async => const TimeOfDay(hour: 14, minute: 30),
           ),
         ),
@@ -146,17 +146,17 @@ void main() {
     await _tap(tester, 'ap-save');
     final list = (await tester.runAsync(() => AppointmentRepository(state.db).all(state.userId)))!;
     expect(list.single.title, 'طبيبة الأسنان');
-    expect(list.single.when, DateTime(2026, 12, 20, 14, 30));
+    expect(list.single.when, DateTime(2036, 12, 20, 14, 30));
     expect(list.single.remindMinutes, 60);
     expect(_fake.calls, greaterThan(before));
-    expect(_fake.last.single.at, DateTime(2026, 12, 20, 13, 30));
+    expect(_fake.last.single.at, DateTime(2036, 12, 20, 13, 30));
     expect(_fake.last.single.title, 'موعد: طبيبة الأسنان');
     expect(find.text('طبيبة الأسنان'), findsOneWidget);
   });
 
   testWidgets('deleting asks first, removes the appointment and its scheduled reminder', (tester) async {
     final state = (await tester.runAsync(_state))!;
-    final a = (await tester.runAsync(() => AppointmentRepository(state.db).save(userId: state.userId, title: 'فحص', when: DateTime(2026, 12, 22, 9), remindMinutes: 15)))!;
+    final a = (await tester.runAsync(() => AppointmentRepository(state.db).save(userId: state.userId, title: 'فحص', when: DateTime(2036, 12, 22, 9), remindMinutes: 15)))!;
     await tester.runAsync(state.refreshReminders);
     expect(_fake.last.length, 1);
     await _pump(tester, state);
@@ -178,7 +178,7 @@ void main() {
 
   testWidgets('English at 320px and 1.4x text has no overflow', (tester) async {
     final state = (await tester.runAsync(() => _state(locale: 'en')))!;
-    await tester.runAsync(() => AppointmentRepository(state.db).save(userId: state.userId, title: 'A very long appointment title that wraps around', when: DateTime(2026, 12, 22, 9), remindMinutes: 15));
+    await tester.runAsync(() => AppointmentRepository(state.db).save(userId: state.userId, title: 'A very long appointment title that wraps around', when: DateTime(2036, 12, 22, 9), remindMinutes: 15));
     await _pump(tester, state, size: const Size(320, 9000), scale: 1.4);
     expect(find.text('My appointments'), findsWidgets);
     expect(tester.takeException(), isNull);
