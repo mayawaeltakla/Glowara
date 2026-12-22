@@ -108,7 +108,7 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
           GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
         ]),
         StatefulShellBranch(routes: <RouteBase>[
-          GoRoute(path: '/worship', builder: (context, state) => const WorshipScreen()),
+          GoRoute(path: '/worship', builder: (context, state) => const _TabBack(child: WorshipScreen())),
         ]),
         StatefulShellBranch(routes: <RouteBase>[
           GoRoute(
@@ -116,15 +116,15 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
             // `?day=YYYY-MM-DD` يفتح الشاشة على يوم معيّن (من التقويم الشهري).
             builder: (context, state) {
               final day = state.uri.queryParameters['day'];
-              return TasksScreen(key: ValueKey<String?>(day), initialDay: parseDateKey(day));
+              return _TabBack(child: TasksScreen(key: ValueKey<String?>(day), initialDay: parseDateKey(day)));
             },
           ),
         ]),
         StatefulShellBranch(routes: <RouteBase>[
-          GoRoute(path: '/care', builder: (context, state) => const CareScreen()),
+          GoRoute(path: '/care', builder: (context, state) => const _TabBack(child: CareScreen())),
         ]),
         StatefulShellBranch(routes: <RouteBase>[
-          GoRoute(path: '/explore', builder: (context, state) => const ExploreScreen()),
+          GoRoute(path: '/explore', builder: (context, state) => const _TabBack(child: ExploreScreen())),
         ]),
       ],
     ),
@@ -372,22 +372,37 @@ class HomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.glowColors;
-    return PopScope(
-      canPop: shell.currentIndex == 0,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) _select(0);
-      },
-      child: Scaffold(
-        backgroundColor: c.scaffold,
-        body: shell,
-        bottomNavigationBar: _GlowDock(
-          index: shell.currentIndex,
-          onSelect: _select,
-          labels: <String>[for (final d in tabs) context.tr(d.labelKey)],
-          icons: <IconData>[for (final d in tabs) d.icon],
-          selectedIcons: <IconData>[for (final d in tabs) d.selectedIcon],
-        ),
+    return Scaffold(
+      backgroundColor: c.scaffold,
+      body: shell,
+      bottomNavigationBar: _GlowDock(
+        index: shell.currentIndex,
+        onSelect: _select,
+        labels: <String>[for (final d in tabs) context.tr(d.labelKey)],
+        icons: <IconData>[for (final d in tabs) d.icon],
+        selectedIcons: <IconData>[for (final d in tabs) d.selectedIcon],
       ),
+    );
+  }
+}
+
+/// زر الرجوع في أي تبويب غير «اليوم» يعود إلى «اليوم» أولًا، ثم يُغلق التطبيق.
+/// موضعه داخل صفحة التبويب نفسها لأن navigator كل تبويب هو من يستقبل الرجوع.
+class _TabBack extends StatelessWidget {
+  const _TabBack({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        homeFocusTick.value++;
+        context.go('/');
+      },
+      child: child,
     );
   }
 }

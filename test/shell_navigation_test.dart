@@ -125,14 +125,8 @@ void main() {
     expect(find.byType(ExploreScreen), findsOneWidget);
 
     final row = find.byKey(const Key('explore-/suggest'));
-    await tester.scrollUntilVisible(
-      row,
-      300,
-      scrollable: find.descendant(
-        of: find.byType(ExploreScreen),
-        matching: find.byType(Scrollable),
-      ),
-    );
+    await tester.ensureVisible(row);
+    await tester.pump();
     await tester.tap(row);
     await _settle(tester);
     expect(find.byType(SuggestScreen), findsOneWidget);
@@ -204,11 +198,8 @@ void main() {
           expect(tester.takeException(), isNull);
           // أول صف وآخر صف يُعرضان (القائمة قابلة للتمرير بالكامل).
           expect(find.byKey(const Key('explore-/quran')), findsOneWidget);
-          await tester.scrollUntilVisible(
-            find.byKey(const Key('explore-/suggest')),
-            300,
-            scrollable: find.byType(Scrollable).first,
-          );
+          await tester.ensureVisible(find.byKey(const Key('explore-/suggest')));
+          await tester.pump();
           expect(tester.takeException(), isNull);
         });
       }
