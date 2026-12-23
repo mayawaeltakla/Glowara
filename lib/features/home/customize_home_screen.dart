@@ -12,6 +12,8 @@ String homeSectionLabelKey(String id) {
   switch (id) {
     case 'dayGlow':
       return 'dayGlow';
+    case 'next':
+      return 'nxTitle';
     case 'moment':
       return 'hcMoment';
     case 'water':

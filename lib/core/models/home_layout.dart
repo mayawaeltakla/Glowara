@@ -7,6 +7,7 @@ import 'dart:convert';
 /// أقسام الرئيسية القابلة للترتيب والإخفاء، بترتيبها الافتراضي.
 const List<String> kHomeSections = <String>[
   'dayGlow',
+  'next',
   'moment',
   'water',
   'corners',

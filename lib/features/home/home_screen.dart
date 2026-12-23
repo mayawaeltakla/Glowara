@@ -5,6 +5,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:glowara/core/models/home_next.dart';
+import 'package:glowara/core/repositories/appointment_repository.dart';
+import 'package:glowara/core/repositories/challenge_repository.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:glowara/core/navigation/shell_menu.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
@@ -60,6 +64,34 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  List<NextItem> _next = const <NextItem>[];
+
+  /// «التالي لك»: مواعيد وتحدّيات فقط. فشلها لا يمنع بقية الرئيسية.
+  Future<void> _loadNext(AppState state, DateTime now) async {
+    try {
+      final uid = state.userId;
+      final appts = await AppointmentRepository(state.db).all(uid);
+      final challenges = await ChallengeRepository(state.db).all(uid);
+      if (!mounted) return;
+      setState(() => _next = buildNextItems(appointments: appts, challenges: challenges, now: now));
+    } catch (_) {
+      if (mounted) setState(() => _next = const <NextItem>[]);
+    }
+  }
+
+  String _nextWhen(DateTime d, DateTime now, String locale) {
+    final time = DateFormat('h:mm a', locale).format(d);
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(d.year, d.month, d.day);
+    final diff = day.difference(today).inDays;
+    final label = diff == 0
+        ? context.tr('nxToday')
+        : diff == 1
+            ? context.tr('nxTomorrow')
+            : formatShortDate(d, locale);
+    return '$label · $time';
+  }
+
   Future<void> _load() async {
     final state = AppState.of(context);
     final uid = state.userId;
@@ -106,6 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _layout = HomeLayout.parse(results[11]);
       _loading = false;
     });
+    _loadNext(state, now);
     await _loadWeeklyOffer(state, now);
     await _loadUsage(state);
     await WidgetSync(settings: state.settings, db: state.db).refresh(state.userId, state.locale);
@@ -326,6 +359,65 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 16),
 
       ],
+      'next': _next.isEmpty
+          ? <Widget>[]
+          : <Widget>[
+              GlowCard(
+                key: const Key('home-next'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      context.tr('nxTitle'),
+                      style: TextStyle(fontWeight: FontWeight.w800, color: c.onSurface),
+                    ),
+                    const SizedBox(height: 4),
+                    for (final item in _next)
+                      InkWell(
+                        key: Key('home-next-${item.kind.name}'),
+                        onTap: () => _open(item.route),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Row(
+                            children: <Widget>[
+                              GlowIconBadge(
+                                icon: item.kind == NextKind.appointment
+                                    ? Icons.event_available_outlined
+                                    : Icons.flag_outlined,
+                                tone: c.gold,
+                                size: 36,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Text(
+                                      item.title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(fontWeight: FontWeight.w700, color: c.onSurface),
+                                    ),
+                                    Text(
+                                      item.kind == NextKind.appointment
+                                          ? _nextWhen(item.when!, now, locale)
+                                          : context.tr('nxChallengeTick'),
+                                      style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(Icons.chevron_right, color: c.onSurfaceVariant),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
       'moment': <Widget>[
         GlowCard(
           child: InkWell(
