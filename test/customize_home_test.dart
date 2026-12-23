@@ -108,7 +108,7 @@ void main() {
 
   testWidgets('a saved layout hides and reorders Home sections without deleting data', (tester) async {
     final state = (await tester.runAsync(_state))!;
-    final layout = HomeLayout.defaults.toggle('worship').move('mood', -4);
+    final layout = HomeLayout.defaults.toggle('worship').move('mood', -5);
     await tester.runAsync(() => state.settings.set(homeLayoutKey(state.userId), layout.toStorage()));
     await _pump(tester, state);
     expect(find.text('عبادة اليوم'), findsNothing);
@@ -136,7 +136,7 @@ void main() {
     var raw = await tester.runAsync<String?>(() => state.settings.get<String>(homeLayoutKey(state.userId)));
     var saved = HomeLayout.parse(raw);
     expect(saved.hidden, <String>{'worship'});
-    expect(saved.order.first, 'moment');
+    expect(saved.order.first, 'next');
     expect(saved.order[1], 'dayGlow');
 
     await _tap(tester, find.byKey(const Key('hc-reset')));
