@@ -214,7 +214,7 @@ void main() {
     expect(pageLeft + 400, lessThanOrEqualTo(menuRect.left + 0.5),
         reason: 'the page ends where the menu begins (no overlap)');
 
-    await tester.tapAt(Offset(40, 300));
+    await tester.tapAt(const Offset(40, 300));
     await _settle(tester);
     expect(find.byKey(const Key('glow-drawer')), findsNothing);
     expect(tester.getTopLeft(find.byKey(const Key('shell-menu'))).dx, closeTo(before, 1));
