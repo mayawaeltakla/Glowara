@@ -37,6 +37,7 @@ import 'package:glowara/features/library/book_screen.dart';
 import 'package:glowara/features/library/library_screen.dart';
 import 'package:glowara/features/milestones/milestones_screen.dart';
 import 'package:glowara/features/explore/explore_screen.dart';
+import 'package:glowara/features/search/search_screen.dart';
 import 'package:glowara/features/shell/glow_drawer.dart';
 import 'package:glowara/features/nutrition/nutrition_screen.dart';
 import 'package:glowara/features/progress/progress_screen.dart';
@@ -390,7 +391,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final c = context.glowColors;
     final shell = widget.shell;
-    final tabs = HomeShell.tabs;
+    const tabs = HomeShell.tabs;
     final wide = MediaQuery.sizeOf(context).width >= HomeShell.wideBreakpoint;
     return Scaffold(
       key: _scaffoldKey,
