@@ -158,7 +158,7 @@ class _WorshipScreenState extends State<WorshipScreen> {
     final completedPrayers = _prayers.where((p) => _prayerLogs.containsKey(p.id)).length;
 
     return GlowPage(
-      title: l10n.worship,
+      title: context.tr('domWorship'),
       actions: <Widget>[
         IconButton(
           onPressed: _loading ? null : _load,
