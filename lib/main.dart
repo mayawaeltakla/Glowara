@@ -17,10 +17,17 @@ import 'package:glowara/core/security/privacy_service.dart';
 import 'package:glowara/core/services/notification_service.dart';
 import 'package:glowara/core/state/app_state.dart';
 import 'package:glowara/core/utils/app_log.dart';
+import 'package:glowara/core/widgets/glow_splash.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // تظهر شاشة البداية فورًا، وتُهيَّأ قاعدة البيانات خلفها.
+  runApp(const GlowBootstrap(init: _initApp));
+}
+
+/// يهيّئ التطبيق ويعيد جذره (أو شاشة الخطأ إن تعذّر فتح قاعدة البيانات).
+Future<Widget> _initApp() async {
   await initializeDateFormatting('ar');
   await initializeDateFormatting('en');
 
@@ -52,10 +59,10 @@ Future<void> main() async {
     );
     await state.initialize();
 
-    runApp(AppStateProvider(state: state, child: const GlowaraApp()));
+    return AppStateProvider(state: state, child: const GlowaraApp());
   } catch (error, stackTrace) {
     logError('main.bootstrap', error, stackTrace);
-    runApp(_BootstrapErrorApp(message: error.toString()));
+    return _BootstrapErrorApp(message: error.toString());
   }
 }
 
