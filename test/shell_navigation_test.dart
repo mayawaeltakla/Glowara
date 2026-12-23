@@ -188,7 +188,44 @@ void main() {
     expect(find.byType(SuggestScreen), findsOneWidget);
   });
 
-  testWidgets('wide screens use the sidebar instead of the bottom dock', (tester) async {
+  testWidgets('menu button opens the drawer; a tab can be chosen from it', (tester) async {
+    await _pumpApp(tester, state);
+    expect(find.byKey(const Key('glow-drawer')), findsNothing);
+    await tester.tap(find.byKey(const Key('shell-menu')));
+    await _settle(tester);
+    expect(find.byKey(const Key('glow-drawer')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('drawer-tab-4')));
+    await _settle(tester);
+    expect(find.byKey(const Key('glow-drawer')), findsNothing);
+    expect(find.byType(ExploreScreen), findsOneWidget);
+  });
+
+  testWidgets('drawer groups expand and open a section; back returns', (tester) async {
+    await _pumpApp(tester, state);
+    await tester.tap(find.byKey(const Key('shell-menu')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('drawer-group-app')));
+    await _settle(tester);
+    final row = find.byKey(const Key('drawer-/suggest'));
+    await tester.ensureVisible(row);
+    await tester.pump();
+    await tester.tap(row);
+    await _settle(tester);
+    expect(find.byType(SuggestScreen), findsOneWidget);
+    expect(find.byKey(const Key('glow-drawer')), findsNothing);
+  });
+
+  testWidgets('every tab shows the menu button', (tester) async {
+    final router = await _pumpApp(tester, state);
+    for (final path in <String>['/', '/worship', '/tasks', '/care', '/explore']) {
+      router.go(path);
+      await _settle(tester);
+      expect(find.byKey(const Key('shell-menu')), findsOneWidget, reason: path);
+    }
+  });
+
+  testWidgets('wide screens have no bottom dock but the menu still works', (tester) async {
     tester.view.physicalSize = const Size(1200, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -215,10 +252,11 @@ void main() {
       ),
     );
     await _settle(tester);
-    expect(find.byKey(const Key('sidebar-0')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('sidebar-4')));
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(scaffold.bottomNavigationBar, isNull);
+    await tester.tap(find.byKey(const Key('shell-menu')));
     await _settle(tester);
-    expect(find.byType(ExploreScreen), findsOneWidget);
+    expect(find.byKey(const Key('glow-drawer')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

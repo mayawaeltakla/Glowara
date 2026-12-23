@@ -164,7 +164,10 @@ class _SearchScreenState extends State<SearchScreen> {
 
 /// شريط بحث يظهر في الرئيسية و«استكشاف» ويفتح صفحة البحث.
 class SearchEntryBar extends StatelessWidget {
-  const SearchEntryBar({super.key});
+  const SearchEntryBar({super.key, this.onOpen});
+
+  /// بديل لفتح البحث (القائمة المنسدلة تغلق نفسها أولًا).
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +179,7 @@ class SearchEntryBar extends StatelessWidget {
       child: InkWell(
         key: const Key('search-entry'),
         borderRadius: BorderRadius.circular(GlowRadius.pill),
-        onTap: () => openRoute(context, '/search'),
+        onTap: onOpen ?? () => openRoute(context, '/search'),
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: GlowSpace.lg),

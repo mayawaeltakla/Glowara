@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:glowara/core/navigation/shell_menu.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
 import 'package:glowara/core/models/home_layout.dart';
@@ -615,6 +616,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   // الترحيب والتاريخ
                   Row(
                     children: <Widget>[
+                      if (ShellMenu.maybeOf(context) != null) ...<Widget>[
+                        const ShellMenuButton(),
+                        const SizedBox(width: 12),
+                      ],
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
