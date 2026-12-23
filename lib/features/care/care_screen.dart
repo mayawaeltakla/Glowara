@@ -2,6 +2,7 @@
 library glowara.feature.care;
 
 import 'package:flutter/material.dart';
+import 'package:glowara/core/navigation/shell_menu.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
 import 'package:glowara/core/models/feature_models.dart';
@@ -101,6 +102,14 @@ class _CareScreenState extends State<CareScreen> {
     return Scaffold(
       backgroundColor: c.scaffold,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: ShellMenu.maybeOf(context) != null ? 64 : 0,
+        leading: ShellMenu.maybeOf(context) != null
+            ? const Padding(
+                padding: EdgeInsetsDirectional.only(start: 16),
+                child: ShellMenuButton(),
+              )
+            : null,
         title: Text(l10n.selfCare),
         backgroundColor: c.scaffold,
         elevation: 0,

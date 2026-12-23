@@ -3,6 +3,7 @@ library glowara.widgets;
 
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
+import 'package:glowara/core/navigation/shell_menu.dart';
 import 'package:glowara/core/theme/app_theme.dart';
 import 'package:glowara/core/theme/glow_domains.dart';
 
@@ -28,6 +29,7 @@ class GlowPage extends StatelessWidget {
     final c = context.glowColors;
     final theme = Theme.of(context);
     final canPop = Navigator.of(context).canPop();
+    final hasMenu = !canPop && ShellMenu.maybeOf(context) != null;
     // أزرار دائرية ناعمة بنفس لغة الشاشة الرئيسية.
     final roundButtons = IconButtonThemeData(
       style: IconButton.styleFrom(
@@ -42,7 +44,7 @@ class GlowPage extends StatelessWidget {
       appBar: AppBar(
         toolbarHeight: 68,
         automaticallyImplyLeading: false,
-        leadingWidth: canPop ? 64 : 0,
+        leadingWidth: (canPop || hasMenu) ? 64 : 0,
         leading: canPop
             ? Padding(
                 padding: const EdgeInsetsDirectional.only(start: 16),
@@ -55,8 +57,13 @@ class GlowPage extends StatelessWidget {
                   ),
                 ),
               )
-            : null,
-        titleSpacing: canPop ? 4 : 20,
+            : hasMenu
+                ? const Padding(
+                    padding: EdgeInsetsDirectional.only(start: 16),
+                    child: ShellMenuButton(),
+                  )
+                : null,
+        titleSpacing: (canPop || hasMenu) ? 4 : 20,
         title: Text(
           title,
           maxLines: 1,
