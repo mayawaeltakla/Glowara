@@ -51,6 +51,70 @@ def patch_android_manifest() -> None:
         print(f'android: اسم التطبيق = {APP_NAME}')
 
 
+LAUNCH_BACKGROUND = """<?xml version="1.0" encoding="utf-8"?>
+<!-- شاشة بداية Glowara الأصلية: خلفية كريمية وأيقونة في المنتصف (قبل أن يبدأ Flutter). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/glowara_splash_background" />
+    <item>
+        <bitmap android:gravity="center" android:src="@mipmap/ic_launcher" />
+    </item>
+</layer-list>
+"""
+
+SPLASH_COLORS = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="glowara_splash_background">#FAF6F0</color>
+</resources>
+"""
+
+SPLASH_STYLES_V31 = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/glowara_splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+</resources>
+"""
+
+
+def patch_android_splash() -> None:
+    res = ROOT / 'android' / 'app' / 'src' / 'main' / 'res'
+    if not res.is_dir():
+        print('android/ غير موجود: تخطّي شاشة البداية.')
+        return
+    (res / 'values').mkdir(parents=True, exist_ok=True)
+    (res / 'values' / 'glowara_splash.xml').write_text(SPLASH_COLORS, encoding='utf-8')
+    for drawable in ('drawable', 'drawable-v21'):
+        target = res / drawable
+        target.mkdir(parents=True, exist_ok=True)
+        (target / 'launch_background.xml').write_text(LAUNCH_BACKGROUND, encoding='utf-8')
+    (res / 'values-v31').mkdir(parents=True, exist_ok=True)
+    (res / 'values-v31' / 'styles.xml').write_text(SPLASH_STYLES_V31, encoding='utf-8')
+    print('android: شاشة البداية (launch_background + values-v31)')
+
+
+WEB_SPLASH_MARK = 'glowara-splash'
+WEB_SPLASH_STYLE = """<style id="glowara-splash-style">
+    #glowara-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;background:#FAF6F0;transition:opacity .35s ease}
+    #glowara-splash img{width:112px;height:112px;border-radius:30px;
+      box-shadow:0 10px 28px rgba(212,175,122,.28)}
+    #glowara-splash span{margin-top:18px;font:800 24px/1 system-ui,sans-serif;letter-spacing:.4px;color:#8A4F6E}
+    #glowara-splash.hide{opacity:0;pointer-events:none}
+    @media (prefers-color-scheme:dark){#glowara-splash{background:#191216}}
+  </style>"""
+WEB_SPLASH_HTML = """<div id="glowara-splash" aria-hidden="true"><img src="icons/Icon-192.png" alt=""><span>Glowara</span></div>
+  <script>
+    (function () {
+      var el = document.getElementById('glowara-splash');
+      function done() { if (!el) return; el.classList.add('hide'); setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); el = null; }, 450); }
+      window.addEventListener('flutter-first-frame', done);
+      setTimeout(done, 15000);
+    })();
+  </script>"""
+
+
 def copy_web_icons() -> None:
     web = ROOT / 'web'
     if not web.is_dir():
@@ -105,6 +169,9 @@ def patch_web_index() -> None:
             f'<meta charset="UTF-8">\n  <meta name="theme-color" content="{THEME_COLOR}">',
             1,
         )
+    if WEB_SPLASH_MARK not in text:
+        text = text.replace('</head>', f'  {WEB_SPLASH_STYLE}\n</head>', 1)
+        text = re.sub(r'(<body[^>]*>)', lambda m: f'{m.group(1)}\n  {WEB_SPLASH_HTML}', text, count=1)
     if text != original:
         path.write_text(text, encoding='utf-8')
         print('web: index.html')
@@ -113,6 +180,7 @@ def patch_web_index() -> None:
 def main() -> None:
     copy_android_icons()
     patch_android_manifest()
+    patch_android_splash()
     copy_web_icons()
     patch_web_manifest()
     patch_web_index()
