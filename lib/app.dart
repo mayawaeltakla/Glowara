@@ -39,6 +39,7 @@ import 'package:glowara/features/milestones/milestones_screen.dart';
 import 'package:glowara/features/explore/explore_screen.dart';
 import 'package:glowara/features/search/search_screen.dart';
 import 'package:glowara/features/shell/glow_drawer.dart';
+import 'package:glowara/features/shell/side_menu.dart';
 import 'package:glowara/features/nutrition/nutrition_screen.dart';
 import 'package:glowara/features/progress/progress_screen.dart';
 import 'package:glowara/features/routines/routine_edit_screen.dart';
@@ -378,8 +379,26 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMixin {
+  late final AnimationController _menu = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+  );
+
+  @override
+  void dispose() {
+    _menu.dispose();
+    super.dispose();
+  }
+
+  bool get _isOpen =>
+      _menu.status == AnimationStatus.forward || _menu.status == AnimationStatus.completed;
+
+  void _toggleMenu() => _isOpen ? _menu.reverse() : _menu.forward();
+
+  void _closeMenu() {
+    if (_isOpen) _menu.reverse();
+  }
 
   void _select(int i) {
     final shell = widget.shell;
@@ -393,27 +412,44 @@ class _HomeShellState extends State<HomeShell> {
     final shell = widget.shell;
     const tabs = HomeShell.tabs;
     final wide = MediaQuery.sizeOf(context).width >= HomeShell.wideBreakpoint;
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: c.scaffold,
-      drawer: GlowDrawer(
-        index: shell.currentIndex,
-        onSelectTab: _select,
-        tabs: tabs,
-      ),
-      body: ShellMenu(
-        open: () => _scaffoldKey.currentState?.openDrawer(),
-        child: shell,
-      ),
-      bottomNavigationBar: wide
-          ? null
-          : _GlowDock(
-              index: shell.currentIndex,
-              onSelect: _select,
-              labels: <String>[for (final d in tabs) context.tr(d.labelKey)],
-              icons: <IconData>[for (final d in tabs) d.icon],
-              selectedIcons: <IconData>[for (final d in tabs) d.selectedIcon],
+    return ColoredBox(
+      color: c.scaffold,
+      child: GlowSideMenuLayout(
+        animation: _menu,
+        wide: wide,
+        onClose: _closeMenu,
+        menu: GlowDrawer(
+          index: shell.currentIndex,
+          onSelectTab: _select,
+          tabs: tabs,
+          onClose: _closeMenu,
+        ),
+        child: ShellMenu(
+          toggle: _toggleMenu,
+          close: _closeMenu,
+          isOpen: () => _isOpen,
+          child: BackButtonListener(
+            onBackButtonPressed: () async {
+              if (!_isOpen) return false;
+              _closeMenu();
+              return true;
+            },
+            child: Scaffold(
+            backgroundColor: c.scaffold,
+            body: shell,
+            bottomNavigationBar: wide
+                ? null
+                : _GlowDock(
+                    index: shell.currentIndex,
+                    onSelect: _select,
+                    labels: <String>[for (final d in tabs) context.tr(d.labelKey)],
+                    icons: <IconData>[for (final d in tabs) d.icon],
+                    selectedIcons: <IconData>[for (final d in tabs) d.selectedIcon],
+                  ),
             ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -429,6 +465,11 @@ class _TabBack extends StatelessWidget {
   Widget build(BuildContext context) {
     return BackButtonListener(
       onBackButtonPressed: () async {
+        final menu = ShellMenu.maybeOf(context);
+        if (menu != null && menu.isOpen()) {
+          menu.close();
+          return true;
+        }
         homeFocusTick.value++;
         context.go('/');
         return true;

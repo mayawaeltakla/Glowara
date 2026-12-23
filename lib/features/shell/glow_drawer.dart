@@ -17,20 +17,22 @@ class GlowDrawer extends StatelessWidget {
     required this.index,
     required this.onSelectTab,
     required this.tabs,
+    required this.onClose,
   });
 
   final int index;
   final ValueChanged<int> onSelectTab;
   final List<GlowDomain> tabs;
 
+  /// يغلق القائمة (تُستدعى قبل فتح أي وجهة).
+  final VoidCallback onClose;
+
   @override
   Widget build(BuildContext context) {
     final c = context.glowColors;
     final router = GoRouter.of(context);
-    final nav = Navigator.of(context);
-
     void closeThen(VoidCallback action) {
-      nav.pop();
+      onClose();
       action();
     }
 
@@ -43,10 +45,9 @@ class GlowDrawer extends StatelessWidget {
         });
 
     final groups = exploreGroups(assistant: AssistantClient.available);
-    return Drawer(
+    return Material(
       key: const Key('glow-drawer'),
-      backgroundColor: c.surface,
-      width: 312,
+      color: c.surface,
       child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(GlowSpace.lg),

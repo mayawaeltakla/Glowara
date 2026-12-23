@@ -201,6 +201,35 @@ void main() {
     expect(find.byType(ExploreScreen), findsOneWidget);
   });
 
+  testWidgets('menu pushes the page aside instead of covering it; tapping the page closes it', (tester) async {
+    await _pumpApp(tester, state);
+    final before = tester.getTopLeft(find.byKey(const Key('shell-menu'))).dx;
+    await tester.tap(find.byKey(const Key('shell-menu')));
+    await _settle(tester);
+    final after = tester.getTopLeft(find.byKey(const Key('shell-menu'))).dx;
+    // الواجهة عربية (RTL): القائمة من اليمين والصفحة تنزاح يسارًا بعرض القائمة تقريبًا.
+    expect(before - after, closeTo(312, 1));
+    final menuRect = tester.getRect(find.byKey(const Key('glow-drawer')));
+    final pageLeft = tester.getTopLeft(find.byKey(const Key('side-menu-scrim'))).dx;
+    expect(pageLeft + 400, lessThanOrEqualTo(menuRect.left + 0.5),
+        reason: 'the page ends where the menu begins (no overlap)');
+
+    await tester.tapAt(Offset(40, 300));
+    await _settle(tester);
+    expect(find.byKey(const Key('glow-drawer')), findsNothing);
+    expect(tester.getTopLeft(find.byKey(const Key('shell-menu'))).dx, closeTo(before, 1));
+  });
+
+  testWidgets('system back closes the open menu before anything else', (tester) async {
+    await _pumpApp(tester, state);
+    await tester.tap(find.byKey(const Key('shell-menu')));
+    await _settle(tester);
+    expect(find.byKey(const Key('glow-drawer')), findsOneWidget);
+    await _systemBack(tester);
+    expect(find.byKey(const Key('glow-drawer')), findsNothing);
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
   testWidgets('drawer groups expand and open a section; back returns', (tester) async {
     await _pumpApp(tester, state);
     await tester.tap(find.byKey(const Key('shell-menu')));

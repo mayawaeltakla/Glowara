@@ -7,9 +7,18 @@ import 'package:glowara/core/theme/app_theme.dart';
 
 /// تضعه القوقعة فوق التبويبات؛ خارج القوقعة لا يوجد فلا يظهر الزر.
 class ShellMenu extends InheritedWidget {
-  const ShellMenu({super.key, required this.open, required super.child});
+  const ShellMenu({
+    super.key,
+    required this.toggle,
+    required this.close,
+    required this.isOpen,
+    required super.child,
+  });
 
-  final VoidCallback open;
+  /// يفتح القائمة إن كانت مغلقة ويغلقها إن كانت مفتوحة.
+  final VoidCallback toggle;
+  final VoidCallback close;
+  final bool Function() isOpen;
 
   static ShellMenu? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ShellMenu>();
@@ -29,7 +38,7 @@ class ShellMenuButton extends StatelessWidget {
     final c = context.glowColors;
     return IconButton(
       key: const Key('shell-menu'),
-      onPressed: menu.open,
+      onPressed: menu.toggle,
       icon: const Icon(Icons.menu, size: 22),
       tooltip: context.tr('menuOpen'),
       style: IconButton.styleFrom(
