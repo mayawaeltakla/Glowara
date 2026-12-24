@@ -37,6 +37,7 @@ import 'package:glowara/features/library/book_screen.dart';
 import 'package:glowara/features/library/library_screen.dart';
 import 'package:glowara/features/milestones/milestones_screen.dart';
 import 'package:glowara/features/explore/explore_screen.dart';
+import 'package:glowara/features/reviews/reviews_screen.dart';
 import 'package:glowara/features/search/search_screen.dart';
 import 'package:glowara/features/shell/glow_drawer.dart';
 import 'package:glowara/features/shell/side_menu.dart';
@@ -131,6 +132,10 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
           GoRoute(path: '/explore', builder: (context, state) => const _TabBack(child: ExploreScreen())),
         ]),
       ],
+    ),
+    GoRoute(
+      path: '/reviews',
+      builder: (context, state) => const _Protected(child: ReviewsScreen()),
     ),
     GoRoute(
       path: '/search',

@@ -39,6 +39,46 @@ class ExploreGroup {
   final String? noteKey;
 }
 
+/// شاشات «مراجعاتي»: تُفتح من صفحة المراجعات (وتبقى قابلة للبحث).
+const List<ExploreEntry> kReviewEntries = <ExploreEntry>[
+        ExploreEntry(
+          icon: Icons.trending_up,
+          titleKey: 'sectionProgress',
+          subtitleKey: 'achievementRate',
+          route: '/progress',
+        ),
+        ExploreEntry(
+          icon: Icons.space_dashboard_outlined,
+          titleKey: 'dbTitle',
+          subtitleKey: 'dbSubtitle',
+          route: '/dashboard',
+        ),
+        ExploreEntry(
+          icon: Icons.insights_outlined,
+          titleKey: 'inTitle',
+          subtitleKey: 'inSubtitle',
+          route: '/insights',
+        ),
+        ExploreEntry(
+          icon: Icons.emoji_events_outlined,
+          titleKey: 'msTitle',
+          subtitleKey: 'msSubtitle',
+          route: '/milestones',
+        ),
+        ExploreEntry(
+          icon: Icons.view_week_outlined,
+          titleKey: 'wkTitle',
+          subtitleKey: 'wkSubtitle',
+          route: '/weekly-reset',
+        ),
+        ExploreEntry(
+          icon: Icons.event_note_outlined,
+          titleKey: 'yrTitle',
+          subtitleKey: 'yrSubtitle',
+          route: '/year-review',
+        ),
+      ];
+
 /// مجموعات «استكشاف». المساعد يظهر فقط حين يكون متاحًا في هذا البناء.
 List<ExploreGroup> exploreGroups({required bool assistant}) => <ExploreGroup>[
       const ExploreGroup(GlowDomain.worship, <ExploreEntry>[
@@ -194,40 +234,10 @@ List<ExploreGroup> exploreGroups({required bool assistant}) => <ExploreGroup>[
       ]),
       const ExploreGroup(GlowDomain.review, <ExploreEntry>[
         ExploreEntry(
-          icon: Icons.trending_up,
-          titleKey: 'sectionProgress',
-          subtitleKey: 'achievementRate',
-          route: '/progress',
-        ),
-        ExploreEntry(
-          icon: Icons.space_dashboard_outlined,
-          titleKey: 'dbTitle',
-          subtitleKey: 'dbSubtitle',
-          route: '/dashboard',
-        ),
-        ExploreEntry(
-          icon: Icons.insights_outlined,
-          titleKey: 'inTitle',
-          subtitleKey: 'inSubtitle',
-          route: '/insights',
-        ),
-        ExploreEntry(
-          icon: Icons.emoji_events_outlined,
-          titleKey: 'msTitle',
-          subtitleKey: 'msSubtitle',
-          route: '/milestones',
-        ),
-        ExploreEntry(
-          icon: Icons.view_week_outlined,
-          titleKey: 'wkTitle',
-          subtitleKey: 'wkSubtitle',
-          route: '/weekly-reset',
-        ),
-        ExploreEntry(
-          icon: Icons.event_note_outlined,
-          titleKey: 'yrTitle',
-          subtitleKey: 'yrSubtitle',
-          route: '/year-review',
+          icon: Icons.query_stats,
+          titleKey: 'rvTitle',
+          subtitleKey: 'rvSubtitle',
+          route: '/reviews',
         ),
       ]),
       ExploreGroup(GlowDomain.app, <ExploreEntry>[

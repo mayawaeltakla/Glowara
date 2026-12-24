@@ -17,7 +17,7 @@ const _legacyMoreRoutes = <String>[
 
 void main() {
   final groups = exploreGroups(assistant: false);
-  final entries = <ExploreEntry>[for (final g in groups) ...g.entries];
+  final entries = <ExploreEntry>[for (final g in groups) ...g.entries, ...kReviewEntries];
 
   test('every feature that was in "More" is still reachable, exactly once', () {
     final routes = entries.map((e) => e.route).toList();
@@ -26,6 +26,15 @@ void main() {
     }
     expect(routes.toSet().length, routes.length, reason: 'no duplicate rows');
     expect(routes, contains('/quran'));
+  });
+
+  test('the six review screens sit behind one "My reviews" entry', () {
+    final review = groups.firstWhere((g) => g.domain == GlowDomain.review);
+    expect(review.entries.map((e) => e.route), <String>['/reviews']);
+    expect(
+      kReviewEntries.map((e) => e.route).toSet(),
+      <String>{'/progress', '/dashboard', '/insights', '/milestones', '/weekly-reset', '/year-review'},
+    );
   });
 
   test('assistant row appears only when the assistant is available', () {
@@ -49,7 +58,7 @@ void main() {
       ],
     );
     for (final g in groups) {
-      expect(g.entries.length, inInclusiveRange(2, 8), reason: g.domain.name);
+      expect(g.entries.length, inInclusiveRange(1, 8), reason: g.domain.name);
     }
   });
 

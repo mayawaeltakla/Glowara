@@ -42,6 +42,14 @@ List<SearchTarget> searchTargets({required bool assistant}) => <SearchTarget>[
         route: '/tasks',
         domain: GlowDomain.plan,
       ),
+      for (final e in kReviewEntries)
+        SearchTarget(
+          icon: e.icon,
+          titleKey: e.titleKey,
+          subtitleKey: e.subtitleKey,
+          route: e.route,
+          domain: GlowDomain.review,
+        ),
       for (final g in exploreGroups(assistant: assistant))
         for (final e in g.entries)
           SearchTarget(
