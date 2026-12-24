@@ -50,6 +50,9 @@ import 'package:glowara/features/study/study_screen.dart';
 import 'package:glowara/features/study/subject_detail_screen.dart';
 import 'package:glowara/features/suggest/suggest_screen.dart';
 import 'package:glowara/features/weekly_reset/weekly_reset_screen.dart';
+import 'package:glowara/features/worship/adhkar_screen.dart';
+import 'package:glowara/features/worship/dua_screen.dart';
+import 'package:glowara/features/worship/prayer_times_screen.dart';
 import 'package:glowara/features/worship/quran_reader_screen.dart';
 import 'package:glowara/features/worship/worship_screen.dart';
 import 'package:glowara/core/widgets/app_lock_gate.dart';
@@ -338,6 +341,18 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
       builder: (context, state) => const _Protected(child: SettingsScreen()),
     ),
     GoRoute(
+      path: '/prayer-times',
+      builder: (context, state) => const _Protected(child: PrayerTimesScreen()),
+    ),
+    GoRoute(
+      path: '/dua',
+      builder: (context, state) => const _Protected(child: DuaScreen()),
+    ),
+    GoRoute(
+      path: '/adhkar/:kind',
+      builder: (context, state) => _Protected(child: AdhkarScreen(morning: state.pathParameters['kind'] == 'morning')),
+    ),
+    GoRoute(
       path: '/quran',
       builder: (context, state) => const _Protected(child: QuranReaderScreen()),
     ),
@@ -470,6 +485,9 @@ class _TabBack extends StatelessWidget {
   Widget build(BuildContext context) {
     return BackButtonListener(
       onBackButtonPressed: () async {
+        // صفحة مفتوحة فوق التبويب (القرآن، الأدعية…): الرجوع يغلقها هي أولًا،
+        // لا يقفز إلى «اليوم».
+        if (Navigator.of(context, rootNavigator: true).canPop()) return false;
         final menu = ShellMenu.maybeOf(context);
         if (menu != null && menu.isOpen()) {
           menu.close();
