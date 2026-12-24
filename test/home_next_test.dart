@@ -10,6 +10,8 @@ import 'package:glowara/core/repositories/care_repository.dart';
 import 'package:glowara/core/repositories/challenge_repository.dart';
 import 'package:glowara/core/repositories/habit_repository.dart';
 import 'package:glowara/core/repositories/health_repository.dart';
+import 'package:glowara/core/repositories/program_repository.dart';
+import 'package:glowara/core/models/program_models.dart';
 import 'package:glowara/core/repositories/journal_repository.dart';
 import 'package:glowara/core/repositories/language_repository.dart';
 import 'package:glowara/core/repositories/progress_repository.dart';
@@ -123,6 +125,49 @@ void main() {
   testWidgets('no card at all when there is nothing coming up', (tester) async {
     await _pump(tester, state);
     expect(find.byKey(const Key('home-next')), findsNothing);
+  });
+
+  testWidgets('shows a started program until its step is done today', (tester) async {
+    final now = DateTime.now();
+    await tester.runAsync(() async {
+      await ProgramRepository(state.db).start(state.userId, 'reading', now: now);
+    });
+    await _pump(tester, state);
+    expect(find.byKey(const Key('home-next-program')), findsOneWidget);
+    expect(find.text('عادة القراءة'), findsOneWidget);
+  });
+
+  test('buildNextItems: programs appear only if running, unfinished and not done today', () {
+    final now = DateTime(2030, 5, 10, 12);
+    ProgramRun run({String? last, DateTime? finished}) => ProgramRun(
+          id: 'u_reading',
+          userId: 'u',
+          programId: 'reading',
+          startedAt: DateTime(2030, 5, 1),
+          lastDoneOn: last,
+          finishedAt: finished,
+        );
+    String? title(String id) => id == 'reading' ? 'Reading' : null;
+    List<NextItem> build(ProgramRun r) => buildNextItems(
+          appointments: const [],
+          challenges: const [],
+          now: now,
+          programs: <ProgramRun>[r],
+          programTitle: title,
+        );
+    expect(build(run()).map((e) => e.kind), <NextKind>[NextKind.program]);
+    expect(build(run(last: '2030-05-10')), isEmpty);
+    expect(build(run(finished: now)), isEmpty);
+    expect(
+      buildNextItems(
+        appointments: const [],
+        challenges: const [],
+        now: now,
+        programs: <ProgramRun>[run()],
+        programTitle: (_) => null,
+      ),
+      isEmpty,
+    );
   });
 
   test('buildNextItems: only upcoming appointments and unticked active challenges', () {
