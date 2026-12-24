@@ -1,6 +1,7 @@
 /// أذكار الصباح والمساء: نصوص مع عدد التكرار وعدّاد يومي يتجدد كل يوم.
 library glowara.feature.worship.adhkar_screen;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/models/app_models.dart';
 import 'package:glowara/core/state/app_state.dart';
@@ -351,7 +352,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
                           _items[i].note,
-                          style: TextStyle(fontSize: 12, height: 1.6, color: c.primary),
+                          style: TextStyle(fontSize: GlowType.caption, height: 1.6, color: c.primary),
                         ),
                       ),
                     const SizedBox(height: 8),

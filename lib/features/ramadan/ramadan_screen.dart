@@ -2,6 +2,7 @@
 /// متابعة هادئة بلا نسب ولا سلاسل ولا أحكام شرعية.
 library glowara.feature.ramadan;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/fasting_models.dart';
@@ -144,7 +145,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
                 const SizedBox(height: 12),
                 _khatmaCard(c),
                 const SizedBox(height: 12),
-                Text(context.tr('rqNote'), key: const Key('rq-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+                Text(context.tr('rqNote'), key: const Key('rq-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
                 const SizedBox(height: 24),
               ],
             ),
@@ -164,7 +165,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
-          Text(context.tr('rqApprox'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+          Text(context.tr('rqApprox'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
         ],
       ),
     );
@@ -191,7 +192,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
             ],
           ),
           if (_todayKind == 'missed')
-            Padding(padding: const EdgeInsets.only(top: 6), child: Text(context.tr('rqMissedHint'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12))),
+            Padding(padding: const EdgeInsets.only(top: 6), child: Text(context.tr('rqMissedHint'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption))),
         ],
       ),
     );
@@ -209,9 +210,9 @@ class _RamadanScreenState extends State<RamadanScreen> {
             key: const Key('rq-remaining'),
             style: const TextStyle(fontSize: 16),
           ),
-          if (_madeUp > 0) Text(context.tr('rqMadeUp').replaceAll('{n}', '$_madeUp'), key: const Key('rq-madeup'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+          if (_madeUp > 0) Text(context.tr('rqMadeUp').replaceAll('{n}', '$_madeUp'), key: const Key('rq-madeup'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
           const SizedBox(height: 10),
-          Text(context.tr('rqBaseLabel'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+          Text(context.tr('rqBaseLabel'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
           Row(
             children: <Widget>[
               IconButton(key: const Key('rq-base-dec'), icon: const Icon(Icons.remove_circle_outline), onPressed: _base > 0 ? () => _changeBase(-1) : null),
@@ -254,7 +255,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
           ),
           const SizedBox(height: 8),
           Text(context.tr('rqPagesPerDay').replaceAll('{n}', '${khatmaPagesPerDay(_khatmaDays)}'), key: const Key('rq-pages'), style: const TextStyle(fontSize: 16)),
-          Text(context.tr('rqKhatmaNote'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+          Text(context.tr('rqKhatmaNote'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
         ],
       ),
     );

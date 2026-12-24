@@ -2,6 +2,7 @@
 /// يمكن فعله هو الانتقال إلى القسم الأصلي.
 library glowara.feature.calendar.day_details;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/calendar_models.dart';
@@ -204,7 +205,7 @@ class _Line extends StatelessWidget {
           SizedBox(width: small ? 12 : 8),
           Expanded(child: Text(text, style: TextStyle(color: c.onSurface))),
           if (trailing != null)
-            Text(trailing!, style: TextStyle(fontSize: 12, color: c.onSurfaceVariant)),
+            Text(trailing!, style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant)),
         ],
       ),
     );

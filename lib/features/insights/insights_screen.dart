@@ -1,6 +1,7 @@
 /// فهم المزاج والطاقة: وصف هادئ لما سجّلتِه. لا تشخيص ولا أسباب ولا درجة.
 library glowara.feature.insights;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/insights_models.dart';
@@ -81,7 +82,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 Text(
                   context.tr('inNote'),
                   key: const Key('in-note'),
-                  style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6),
+                  style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -103,7 +104,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   key: const Key('in-study-switch'),
                   contentPadding: EdgeInsets.zero,
                   title: Text(context.tr('inStudySwitch')),
-                  subtitle: Text(context.tr('inStudySwitchSub'), style: const TextStyle(fontSize: 12)),
+                  subtitle: Text(context.tr('inStudySwitchSub'), style: const TextStyle(fontSize: GlowType.caption)),
                   value: _study,
                   onChanged: (v) {
                     setState(() => _study = v);
@@ -135,9 +136,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     const SizedBox(height: 12),
                     GlowSectionTitle(title: context.tr('inPatternsTitle')),
                     if (!r.hasEnoughForPatterns)
-                      Text(context.tr('inNeedMore'), key: const Key('in-need-more'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 13))
+                      Text(context.tr('inNeedMore'), key: const Key('in-need-more'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary))
                     else if (r.highestWeekday == null && r.lowestWeekday == null)
-                      Text(context.tr('inNoPattern'), key: const Key('in-no-pattern'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 13))
+                      Text(context.tr('inNoPattern'), key: const Key('in-no-pattern'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary))
                     else ...<Widget>[
                       if (r.highestWeekday != null)
                         Text(
@@ -154,7 +155,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       const SizedBox(height: 12),
                       GlowSectionTitle(title: context.tr('inStudyTitle')),
                       if (r.study == null)
-                        Text(context.tr('inStudyNeedMore'), key: const Key('in-study-need-more'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 13))
+                        Text(context.tr('inStudyNeedMore'), key: const Key('in-study-need-more'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary))
                       else ...<Widget>[
                         Text(
                           context
@@ -171,7 +172,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                           key: const Key('in-other-days'),
                         ),
                         const SizedBox(height: 6),
-                        Text(context.tr('inNotCause'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.5)),
+                        Text(context.tr('inNotCause'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.5)),
                       ],
                     ],
                   ],
@@ -192,7 +193,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
             child: Row(
               key: Key('in-$prefix-$i'),
               children: <Widget>[
-                SizedBox(width: 110, child: Text(label(i), style: const TextStyle(fontSize: 13))),
+                SizedBox(width: 110, child: Text(label(i), style: const TextStyle(fontSize: GlowType.secondary))),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, box) => Align(
@@ -206,7 +207,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text('${counts[i]}', key: Key('in-$prefix-count-$i'), style: TextStyle(fontSize: 12, color: c.onSurfaceVariant)),
+                Text('${counts[i]}', key: Key('in-$prefix-count-$i'), style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant)),
               ],
             ),
           ),

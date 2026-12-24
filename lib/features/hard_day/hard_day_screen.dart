@@ -4,6 +4,7 @@ library glowara.feature.hard_day;
 
 import 'dart:async';
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
@@ -140,7 +141,7 @@ class _HardDayScreenState extends State<HardDayScreen> {
                 const SizedBox(height: 12),
                 const BreathingCard(),
                 const SizedBox(height: 12),
-                Text(context.tr('hdNote'), key: const Key('hd-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+                Text(context.tr('hdNote'), key: const Key('hd-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
                 const SizedBox(height: 24),
               ],
             ),

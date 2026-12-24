@@ -1,6 +1,7 @@
 /// المزاج والمذكرات: بيانات خاصة مع قفل PIN اختياري.
 library glowara.feature.journal;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
@@ -456,7 +457,7 @@ class _JournalScreenState extends State<JournalScreen> with WidgetsBindingObserv
                 }).toList(),
               ),
               const SizedBox(height: 12),
-              Text(context.tr('egTitle'), style: TextStyle(fontSize: 12, color: c.onSurfaceVariant)),
+              Text(context.tr('egTitle'), style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant)),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
@@ -490,7 +491,7 @@ class _JournalScreenState extends State<JournalScreen> with WidgetsBindingObserv
                 const SizedBox(height: 8),
                 Text(
                   '${context.tr('moodToday')}: ${_moodLabel(context, _todayMood!.value)}',
-                  style: TextStyle(fontSize: 12, color: c.success, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: GlowType.caption, color: c.success, fontWeight: FontWeight.w600),
                 ),
               ],
             ],
@@ -502,7 +503,7 @@ class _JournalScreenState extends State<JournalScreen> with WidgetsBindingObserv
           GlowCard(
             child: Text(
               context.tr('noMoodToday'),
-              style: TextStyle(color: c.onSurfaceVariant, fontSize: 13),
+              style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary),
             ),
           )
         else
@@ -532,7 +533,7 @@ class _JournalScreenState extends State<JournalScreen> with WidgetsBindingObserv
                             mood.note!,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                            style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                           ),
                       ],
                     ),

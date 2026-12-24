@@ -1,6 +1,7 @@
 /// مراجعة السنة: ما تحقق فعلًا، كقصة هادئة بلا أرقام مقارنة.
 library glowara.feature.year_review;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
@@ -122,7 +123,7 @@ class _YearReviewScreenState extends State<YearReviewScreen> {
                     IconButton(key: const Key('yr-next'), icon: const Icon(Icons.chevron_left), onPressed: _year < _thisYear ? () => _go(1) : null),
                   ],
                 ),
-                Text(context.tr('yrNote'), key: const Key('yr-note'), textAlign: TextAlign.center, style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+                Text(context.tr('yrNote'), key: const Key('yr-note'), textAlign: TextAlign.center, style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
                 const SizedBox(height: 12),
                 if (!_loading && r != null && r.isEmpty)
                   GlowCard(child: Text(context.tr('yrEmpty'), key: const Key('yr-empty'), style: TextStyle(color: c.onSurfaceVariant, height: 1.7))),

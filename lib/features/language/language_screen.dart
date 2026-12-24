@@ -1,6 +1,7 @@
 /// تعلم اللغة: مجموعات كلمات، بطاقات، دروس، ومراجعة.
 library glowara.feature.language;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
@@ -427,7 +428,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                       const SizedBox(height: 2),
                       Text(
                         card.meaning,
-                        style: TextStyle(fontSize: 13, color: c.onSurfaceVariant),
+                        style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant),
                       ),
                       if (card.example.isNotEmpty) ...<Widget>[
                         const SizedBox(height: 4),
@@ -602,7 +603,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
               const SizedBox(height: 8),
               Text(
                 '${context.tr('vocabularyProgress')}: ${_vocab.mastered}/${_vocab.total}',
-                style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
               ),
             ],
           ),
@@ -613,7 +614,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
           GlowCard(
             child: Text(
               context.tr('noWrongCards'),
-              style: TextStyle(fontSize: 13, color: c.onSurfaceVariant),
+              style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant),
             ),
           )
         else
@@ -640,7 +641,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                         ),
                         Text(
                           card.meaning,
-                          style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                          style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                         ),
                         if (deck != null)
                           Text(
@@ -652,7 +653,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                   ),
                   Text(
                     '${card.wrongCount}',
-                    style: TextStyle(fontSize: 12, color: c.warning, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: GlowType.caption, color: c.warning, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(width: 6),
                   Icon(Icons.chevron_right, color: c.onSurfaceVariant),

@@ -2,6 +2,7 @@
 /// الجهاز. الإخفاء لا يحذف بيانات ذلك القسم.
 library glowara.feature.customize_home;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/home_layout.dart';
@@ -77,7 +78,7 @@ class _CustomizeHomeScreenState extends State<CustomizeHomeScreen> {
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               children: <Widget>[
-                Text(context.tr('hcNote'), key: const Key('hc-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+                Text(context.tr('hcNote'), key: const Key('hc-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
                 const SizedBox(height: 12),
                 for (var i = 0; i < _layout.order.length; i++) _row(_layout.order[i], i, c),
                 const SizedBox(height: 12),

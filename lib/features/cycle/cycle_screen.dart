@@ -2,6 +2,7 @@
 /// لا تقرأ أي ميزة أخرى هذه البيانات، ولا تذهب إلى أي مكان خارج الجهاز.
 library glowara.feature.cycle;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/cycle_models.dart';
@@ -130,7 +131,7 @@ class _CycleScreenState extends State<CycleScreen> {
           : ListView(
               children: <Widget>[
                 if (_loading) const LinearProgressIndicator(minHeight: 2),
-                Text(context.tr('cyPrivacy'), key: const Key('cy-privacy'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+                Text(context.tr('cyPrivacy'), key: const Key('cy-privacy'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
                 const SizedBox(height: 12),
                 _dayCard(c),
                 const SizedBox(height: 12),
@@ -175,7 +176,7 @@ class _CycleScreenState extends State<CycleScreen> {
             ],
           ),
           if (_period) ...<Widget>[
-            Text(context.tr('cyFlow'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+            Text(context.tr('cyFlow'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 6,
@@ -195,7 +196,7 @@ class _CycleScreenState extends State<CycleScreen> {
             ),
             const SizedBox(height: 10),
           ],
-          Text(context.tr('cySymptoms'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+          Text(context.tr('cySymptoms'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
           const SizedBox(height: 6),
           Wrap(
             spacing: 6,
@@ -248,7 +249,7 @@ class _CycleScreenState extends State<CycleScreen> {
           ],
           if (s != null && s.starts.isNotEmpty) ...<Widget>[
             const SizedBox(height: 12),
-            Text(context.tr('cyHistory'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+            Text(context.tr('cyHistory'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
             for (final st in s.starts.reversed.take(6))
               Text(
                 context.tr('cyStartedOn').replaceAll('{date}', _fmt(st.start)).replaceAll('{n}', '${st.periodDays}'),
@@ -256,7 +257,7 @@ class _CycleScreenState extends State<CycleScreen> {
               ),
           ],
           const SizedBox(height: 10),
-          Text(context.tr('cyDisclaimer'), key: const Key('cy-disclaimer'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+          Text(context.tr('cyDisclaimer'), key: const Key('cy-disclaimer'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
         ],
       ),
     );
@@ -285,7 +286,7 @@ class _CycleScreenState extends State<CycleScreen> {
             Text(context.tr('cyPregDue').replaceAll('{date}', _fmt(info.dueDate)), key: const Key('cy-preg-due')),
             if (info.daysLeft > 0) Text(context.tr('cyPregLeft').replaceAll('{n}', '${info.daysLeft}')),
             const SizedBox(height: 6),
-            Text(context.tr('cyPregNote'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+            Text(context.tr('cyPregNote'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
           ],
           const SizedBox(height: 8),
           Wrap(

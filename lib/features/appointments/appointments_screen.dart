@@ -1,6 +1,7 @@
 /// مواعيدي: قائمة المواعيد القادمة والسابقة، وشاشة موعد (عنوان، تاريخ، وقت، ملاحظة، تذكير).
 library glowara.feature.appointments;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
@@ -82,7 +83,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           : ListView(
               children: <Widget>[
                 if (_loading) const LinearProgressIndicator(minHeight: 2),
-                if (kIsWeb) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(context.tr('apWebNote'), key: const Key('ap-web-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6))),
+                if (kIsWeb) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(context.tr('apWebNote'), key: const Key('ap-web-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6))),
                 if (!_loading && _items.isEmpty) Text(context.tr('apEmpty'), key: const Key('ap-empty'), style: TextStyle(color: c.onSurfaceVariant, height: 1.7)),
                 if (upcoming.isNotEmpty) Text(context.tr('apUpcoming'), style: const TextStyle(fontWeight: FontWeight.w700)),
                 for (final a in upcoming) _card(a, c),
@@ -111,7 +112,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                 children: <Widget>[
                   Text(a.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
-                  Text(_when(context, a.when), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+                  Text(_when(context, a.when), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
                 ],
               ),
             ),
@@ -262,7 +263,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                 const SizedBox(height: 12),
                 TextField(key: const Key('ap-note'), controller: _note, minLines: 2, maxLines: 5, maxLength: kApptNoteMax, decoration: InputDecoration(labelText: context.tr('apNote'), alignLabelWithHint: true)),
                 const SizedBox(height: 8),
-                Text(context.tr('apReminder'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+                Text(context.tr('apReminder'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 6,
@@ -273,8 +274,8 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                       ChoiceChip(key: Key('ap-remind-$m'), label: Text(_remindLabel(m)), selected: _remind == m, onSelected: (_) => setState(() => _remind = m)),
                   ],
                 ),
-                if (_remind != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(context.tr('apLockNote'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.5))),
-                if (remindPassed) Padding(padding: const EdgeInsets.only(top: 6), child: Text(context.tr('apRemindPassed'), key: const Key('ap-remind-passed'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12))),
+                if (_remind != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(context.tr('apLockNote'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.5))),
+                if (remindPassed) Padding(padding: const EdgeInsets.only(top: 6), child: Text(context.tr('apRemindPassed'), key: const Key('ap-remind-passed'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption))),
                 const SizedBox(height: 16),
                 FilledButton(key: const Key('ap-save'), onPressed: _save, child: Text(context.tr('save'))),
                 if (!_isNew) TextButton(key: const Key('ap-delete'), onPressed: _delete, child: Text(context.tr('apDelete'))),

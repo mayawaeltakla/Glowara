@@ -1,6 +1,7 @@
 /// شبكة الشهر: صف أسماء الأيام ثم 6 أسابيع. العرض فقط، بلا أي كتابة.
 library glowara.feature.calendar.month_grid;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/calendar_models.dart';
@@ -55,7 +56,7 @@ class MonthGrid extends StatelessWidget {
                     child: Text(
                       DateFormat.E(locale).format(DateTime(2024, 1, weekday)),
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: GlowType.caption,
                         fontWeight: FontWeight.w600,
                         color: c.onSurfaceVariant,
                       ),

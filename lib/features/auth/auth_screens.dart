@@ -1,6 +1,7 @@
 /// شاشات الدخول والتسجيل — حساب محلي على الجهاز.
 library glowara.feature.auth;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/state/app_state.dart';
@@ -70,7 +71,7 @@ class WelcomeScreen extends StatelessWidget {
                     Text(
                       'GLOWARA',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: GlowType.caption,
                         letterSpacing: 3,
                         fontWeight: FontWeight.w600,
                         color: c.onSurfaceVariant,
@@ -262,7 +263,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   if (_error != null) ...<Widget>[
                     const SizedBox(height: 12),
-                    Text(_error!, style: TextStyle(color: c.danger, fontSize: 13)),
+                    Text(_error!, style: TextStyle(color: c.danger, fontSize: GlowType.secondary)),
                   ],
                   const SizedBox(height: 20),
                   SizedBox(
@@ -373,7 +374,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   const SizedBox(height: 6),
                   Text(
                     context.tr('accountLocalNote'),
-                    style: TextStyle(color: c.onSurfaceVariant, height: 1.5, fontSize: 12),
+                    style: TextStyle(color: c.onSurfaceVariant, height: 1.5, fontSize: GlowType.caption),
                   ),
                   const SizedBox(height: 20),
                   TextFormField(
@@ -413,7 +414,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                   if (_error != null) ...<Widget>[
                     const SizedBox(height: 12),
-                    Text(_error!, style: TextStyle(color: c.danger, fontSize: 13)),
+                    Text(_error!, style: TextStyle(color: c.danger, fontSize: GlowType.secondary)),
                   ],
                   const SizedBox(height: 20),
                   SizedBox(

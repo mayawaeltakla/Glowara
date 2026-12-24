@@ -4,6 +4,7 @@ library glowara.feature.academy.practice;
 
 import 'dart:math';
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/academy_models.dart';
@@ -190,14 +191,14 @@ class _AcademyPracticeScreenState extends State<AcademyPracticeScreen> {
           Text(
             context.tr('acDoneBody'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: c.onSurfaceVariant, fontSize: 13, height: 1.6),
+            style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary, height: 1.6),
           ),
           if (_toReview > 0) ...<Widget>[
             const SizedBox(height: 8),
             Text(
               '$_toReview ${context.tr('acToReview')}',
               key: const Key('ac-to-review'),
-              style: TextStyle(color: c.onSurface, fontSize: 13),
+              style: TextStyle(color: c.onSurface, fontSize: GlowType.secondary),
             ),
           ],
           const SizedBox(height: 16),
@@ -222,7 +223,7 @@ class _AcademyPracticeScreenState extends State<AcademyPracticeScreen> {
         Text(
           '${_index + 1} ${context.tr('of')} ${_questions.length}',
           key: const Key('ac-position'),
-          style: TextStyle(color: c.onSurfaceVariant, fontSize: 12),
+          style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption),
         ),
         const SizedBox(height: 8),
         Text(
@@ -258,11 +259,11 @@ class _AcademyPracticeScreenState extends State<AcademyPracticeScreen> {
                   Text(
                     '${context.tr('acCorrectAnswer')}: ${q.correctOption}',
                     textDirection: directionOf(q.correctOption),
-                    style: TextStyle(color: c.onSurface, fontSize: 13),
+                    style: TextStyle(color: c.onSurface, fontSize: GlowType.secondary),
                   ),
                 ],
                 const SizedBox(height: 6),
-                Text(q.why, style: TextStyle(color: c.onSurfaceVariant, fontSize: 13, height: 1.5)),
+                Text(q.why, style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary, height: 1.5)),
               ],
             ),
           ),

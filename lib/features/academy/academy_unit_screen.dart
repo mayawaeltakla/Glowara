@@ -2,6 +2,7 @@
 /// وإضافة المفردات إلى البطاقات (بطلبها فقط).
 library glowara.feature.academy.unit;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/academy_models.dart';
@@ -126,7 +127,7 @@ class _AcademyUnitScreenState extends State<AcademyUnitScreen> {
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c.primary),
         ),
         const SizedBox(height: 4),
-        Text(unit.summaryAr, style: TextStyle(color: c.onSurfaceVariant, fontSize: 13, height: 1.5)),
+        Text(unit.summaryAr, style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary, height: 1.5)),
         const SizedBox(height: 12),
         GlowSectionTitle(title: context.tr('acVocab')),
         for (final w in unit.vocab)
@@ -153,9 +154,9 @@ class _AcademyUnitScreenState extends State<AcademyUnitScreen> {
                   Text(
                     w.exEn,
                     textDirection: directionOf(w.exEn),
-                    style: TextStyle(color: c.onSurface, fontSize: 13),
+                    style: TextStyle(color: c.onSurface, fontSize: GlowType.secondary),
                   ),
-                  Text(w.exAr, style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+                  Text(w.exAr, style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
                 ],
               ),
             ),
@@ -176,7 +177,7 @@ class _AcademyUnitScreenState extends State<AcademyUnitScreen> {
               const SizedBox(height: 6),
               Text(
                 unit.grammar.bodyAr,
-                style: TextStyle(color: c.onSurface, fontSize: 13, height: 1.7),
+                style: TextStyle(color: c.onSurface, fontSize: GlowType.secondary, height: 1.7),
               ),
               const SizedBox(height: 8),
               for (final e in unit.grammar.examples) _exampleRow(e, c),
@@ -225,7 +226,7 @@ class _AcademyUnitScreenState extends State<AcademyUnitScreen> {
             textDirection: directionOf(e.en),
             style: TextStyle(color: c.onSurface, fontSize: 14, fontWeight: FontWeight.w600),
           ),
-          Text(e.ar, style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+          Text(e.ar, style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
         ],
       ),
     );

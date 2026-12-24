@@ -1,6 +1,7 @@
 /// العادات: متابعة لطيفة دون سلاسل عقابية.
 library glowara.feature.habits;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
@@ -297,7 +298,7 @@ class _HabitDialogState extends State<_HabitDialog> {
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   context.tr('days'),
-                  style: const TextStyle(fontSize: 12),
+                  style: const TextStyle(fontSize: GlowType.caption),
                 ),
               ),
               const SizedBox(height: 6),

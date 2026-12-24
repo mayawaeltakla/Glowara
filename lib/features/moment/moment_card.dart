@@ -5,6 +5,7 @@ library glowara.feature.moment.card;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:glowara/core/theme/app_theme.dart';
@@ -79,7 +80,7 @@ class MomentCard extends StatelessWidget {
               const Spacer(),
               Row(
                 children: <Widget>[
-                  Expanded(child: Text(dateLabel, style: TextStyle(color: c.onSurface.withValues(alpha: 0.6), fontSize: 12))),
+                  Expanded(child: Text(dateLabel, style: TextStyle(color: c.onSurface.withValues(alpha: 0.6), fontSize: GlowType.caption))),
                   Text('Glowara', style: TextStyle(color: c.onSurface.withValues(alpha: 0.8), fontWeight: FontWeight.w700, letterSpacing: 1)),
                 ],
               ),

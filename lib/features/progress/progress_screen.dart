@@ -1,6 +1,7 @@
 /// التقدم والإنجازات: إحصاءات حقيقية وأهداف شهرية.
 library glowara.feature.progress;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
@@ -162,7 +163,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               children: <Widget>[
                 Text(
                   context.tr('progressSub'),
-                  style: TextStyle(fontSize: 12, color: c.onSurfaceVariant, height: 1.5),
+                  style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant, height: 1.5),
                 ),
                 const SizedBox(height: 10),
                 Wrap(
@@ -311,7 +312,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           Expanded(
                             child: Text(
                               _encouragement(context),
-                              style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.5),
+                              style: const TextStyle(color: Colors.white, fontSize: GlowType.secondary, height: 1.5),
                             ),
                           ),
                         ],

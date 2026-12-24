@@ -2,6 +2,7 @@
 /// حياة ولا درجة ولا نسبة. لا مزاج ولا مذكرات ولا عبادة ولا ركني الصغير.
 library glowara.feature.dashboard;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/navigation/glow_nav.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
@@ -90,7 +91,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(
                     context.tr('dbNote'),
                     key: const Key('db-note'),
-                    style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6),
+                    style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6),
                   ),
                   const SizedBox(height: 12),
                   if (!_loading && s.isEmpty)

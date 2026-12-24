@@ -316,7 +316,7 @@ class GlowStatTile extends StatelessWidget {
                   label,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                  style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                 ),
               ),
             ],
@@ -530,11 +530,11 @@ class GlowLabeledProgress extends StatelessWidget {
         Row(
           children: <Widget>[
             Expanded(
-              child: Text(label, style: TextStyle(fontSize: 13, color: c.onSurface)),
+              child: Text(label, style: TextStyle(fontSize: GlowType.secondary, color: c.onSurface)),
             ),
             Text(
               trailing ?? '${(value * 100).round()}%',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.primary),
+              style: TextStyle(fontSize: GlowType.caption, fontWeight: FontWeight.w700, color: c.primary),
             ),
           ],
         ),

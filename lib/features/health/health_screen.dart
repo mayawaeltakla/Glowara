@@ -1,6 +1,7 @@
 /// الصحة: الماء والوجبات.
 library glowara.feature.health;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
@@ -196,7 +197,7 @@ class _HealthScreenState extends State<HealthScreen> {
               const SizedBox(height: 12),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Text(context.tr('ngTitle'), style: const TextStyle(fontSize: 12)),
+                child: Text(context.tr('ngTitle'), style: const TextStyle(fontSize: GlowType.caption)),
               ),
               const SizedBox(height: 6),
               Wrap(
@@ -478,7 +479,7 @@ class _HealthScreenState extends State<HealthScreen> {
                                             if (meal.note != null && meal.note!.isNotEmpty)
                                               Text(
                                                 meal.note!,
-                                                style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                                                style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                                               ),
                                             if (meal.groups.isNotEmpty)
                                               Text(
