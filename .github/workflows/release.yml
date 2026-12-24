@@ -123,6 +123,9 @@ jobs:
       - name: Prepare Android for local notifications
         run: python3 tool/apply_android_notifications.py
 
+      - name: Add the approximate-location permission (prayer card)
+        run: python3 tool/apply_android_location.py
+
       - name: Configure release signing from secrets (fails if any are missing)
         run: |
           set -euo pipefail
