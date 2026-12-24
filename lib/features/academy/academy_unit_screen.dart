@@ -224,7 +224,7 @@ class _AcademyUnitScreenState extends State<AcademyUnitScreen> {
           Text(
             e.en,
             textDirection: directionOf(e.en),
-            style: TextStyle(color: c.onSurface, fontSize: 14, fontWeight: FontWeight.w600),
+            style: TextStyle(color: c.onSurface, fontSize: GlowType.groupTitle, fontWeight: FontWeight.w600),
           ),
           Text(e.ar, style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
         ],

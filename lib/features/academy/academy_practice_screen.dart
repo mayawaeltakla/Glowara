@@ -162,7 +162,7 @@ class _AcademyPracticeScreenState extends State<AcademyPracticeScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Text(text, key: key, style: TextStyle(color: c.onSurface, fontSize: 15)),
+          Text(text, key: key, style: TextStyle(color: c.onSurface, fontSize: GlowType.rowTitle)),
           const SizedBox(height: 12),
           FilledButton(
             key: const Key('ac-back'),

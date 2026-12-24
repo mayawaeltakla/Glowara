@@ -140,7 +140,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
                       const SizedBox(height: 8),
                       Text(
                         context.tr('habitsSub'),
-                        style: TextStyle(fontSize: 11.5, color: c.onSurfaceVariant, height: 1.5),
+                        style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant, height: 1.5),
                       ),
                     ],
                   ),
@@ -181,7 +181,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
                                       ? habit.description!
                                       : _scheduleLabel(context, habit))
                                   : context.tr('notScheduledToday'),
-                          style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                          style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                         ),
                         trailing: PopupMenuButton<String>(
                           onSelected: (value) {

@@ -7,6 +7,7 @@ import 'package:glowara/core/models/app_models.dart';
 import 'package:glowara/core/repositories/study_repository.dart';
 import 'package:glowara/core/state/app_state.dart';
 import 'package:glowara/core/theme/app_theme.dart';
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:glowara/core/utils/date_utils.dart';
 import 'package:glowara/core/widgets/glow_widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -136,7 +137,7 @@ class _StudyScreenState extends State<StudyScreen> {
                                       subject.name,
                                       style: TextStyle(
                                         fontWeight: FontWeight.w700,
-                                        fontSize: 15,
+                                        fontSize: GlowType.rowTitle,
                                         color: c.onSurface,
                                       ),
                                     ),
@@ -145,7 +146,7 @@ class _StudyScreenState extends State<StudyScreen> {
                                         subject.goal!,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(fontSize: 11.5, color: c.onSurfaceVariant),
+                                        style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                                       ),
                                   ],
                                 ),
@@ -176,7 +177,7 @@ class _StudyScreenState extends State<StudyScreen> {
                                 const SizedBox(width: 5),
                                 Text(
                                   '${context.tr('upcomingExam')}: ${formatShortDate(subject.examDate!, locale)} — ${_examLabel(context, subject.examDate!)}',
-                                  style: TextStyle(fontSize: 11.5, color: c.onSurfaceVariant),
+                                  style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                                 ),
                               ],
                             ),
@@ -189,7 +190,7 @@ class _StudyScreenState extends State<StudyScreen> {
                               Text(
                                 '${progress.done}/${progress.total}',
                                 style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: GlowType.caption,
                                   fontWeight: FontWeight.w700,
                                   color: c.primary,
                                 ),
@@ -199,7 +200,7 @@ class _StudyScreenState extends State<StudyScreen> {
                           const SizedBox(height: 4),
                           Text(
                             context.tr('studyProgress'),
-                            style: TextStyle(fontSize: 10.5, color: c.onSurfaceVariant),
+                            style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                           ),
                         ],
                       ),

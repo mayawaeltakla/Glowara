@@ -241,12 +241,12 @@ class _NutritionScreenState extends State<NutritionScreen> {
             if (s.daysWithMeals > 0)
               Text(
                 '${context.tr('ntDaysWithMeals')}: ${s.daysWithMeals}',
-                style: TextStyle(color: c.onSurface, fontSize: 14),
+                style: TextStyle(color: c.onSurface, fontSize: GlowType.groupTitle),
               ),
             if (s.waterDays > 0)
               Text(
                 '${context.tr('ntWaterDays')}: ${s.waterDays}',
-                style: TextStyle(color: c.onSurface, fontSize: 14),
+                style: TextStyle(color: c.onSurface, fontSize: GlowType.groupTitle),
               ),
             if (s.groupsSeen.isNotEmpty) ...<Widget>[
               const SizedBox(height: 6),

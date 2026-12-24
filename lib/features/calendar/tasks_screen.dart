@@ -206,7 +206,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           Text(
                             '${day.day}',
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: GlowType.groupTitle,
                               fontWeight: FontWeight.w700,
                               color: selected ? c.onPrimary : c.onSurface,
                             ),
@@ -241,7 +241,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                 ),
                                 Text(
                                   context.tr('tasksForDay'),
-                                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                                 ),
                               ],
                             ),
@@ -279,7 +279,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                 task.dueDateTime == null
                                     ? context.tr('overdue')
                                     : '${context.tr('overdue')} • ${formatShortDate(task.dueDateTime!, locale)}',
-                                style: TextStyle(fontSize: 11, color: c.warning),
+                                style: TextStyle(fontSize: GlowType.micro, color: c.warning),
                               ),
                               onTap: () => _openEditor(task),
                             ),
@@ -316,7 +316,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                         task.title,
                                         style: TextStyle(
                                           fontWeight: FontWeight.w700,
-                                          fontSize: 14.5,
+                                          fontSize: GlowType.groupTitle,
                                           color: done ? c.onSurfaceVariant : c.onSurface,
                                           decoration: done ? TextDecoration.lineThrough : null,
                                         ),
@@ -402,7 +402,7 @@ class _TaskMeta extends StatelessWidget {
       children: <Widget>[
         Icon(icon, size: 12, color: tint),
         const SizedBox(width: 3),
-        Text(label, style: TextStyle(fontSize: 10.5, color: tint)),
+        Text(label, style: TextStyle(fontSize: GlowType.micro, color: tint)),
       ],
     );
   }

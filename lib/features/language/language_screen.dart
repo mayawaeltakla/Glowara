@@ -235,7 +235,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                           const SizedBox(height: 4),
                           Text(
                             '${context.tr('level')}: ${_levelLabel(context, profile?.level ?? 'beginner')} • ${context.tr('weeklyGoal')}: ${profile?.weeklyGoal ?? 20}',
-                            style: TextStyle(fontSize: 11.5, color: c.onSurfaceVariant),
+                            style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                           ),
                           const SizedBox(height: 8),
                           GlowLabeledProgress(
@@ -246,7 +246,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                           const SizedBox(height: 6),
                           Text(
                             context.tr('languageSub'),
-                            style: TextStyle(fontSize: 11, color: c.onSurfaceVariant, height: 1.5),
+                            style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant, height: 1.5),
                           ),
                         ],
                       ),
@@ -343,7 +343,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                         ),
                         Text(
                           '${_cards.length} ${context.tr('cards')} • ${_cards.where((c) => c.isMastered).length} ${context.tr('mastered')}',
-                          style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                          style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -380,7 +380,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   context.tr('quizNeedsCards'),
-                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                 ),
               ),
             const SizedBox(height: 10),
@@ -406,7 +406,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                               card.term,
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
-                                fontSize: 15,
+                                fontSize: GlowType.rowTitle,
                                 color: c.onSurface,
                               ),
                             ),
@@ -435,7 +435,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                         Text(
                           card.example,
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: GlowType.caption,
                             color: c.onSurfaceVariant,
                             fontStyle: FontStyle.italic,
                           ),
@@ -547,7 +547,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                       lesson.content,
                       maxLines: 4,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12.5, color: c.onSurfaceVariant, height: 1.5),
+                      style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant, height: 1.5),
                     ),
                   ],
                   const SizedBox(height: 4),

@@ -68,7 +68,7 @@ class MomentCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(kindLabel, key: const Key('moment-card-kind'), style: TextStyle(color: c.onSurface.withValues(alpha: 0.7), fontSize: 14, letterSpacing: 0.4)),
+              Text(kindLabel, key: const Key('moment-card-kind'), style: TextStyle(color: c.onSurface.withValues(alpha: 0.7), fontSize: GlowType.groupTitle, letterSpacing: 0.4)),
               const Spacer(),
               Text(
                 line,
@@ -76,7 +76,7 @@ class MomentCard extends StatelessWidget {
                 style: TextStyle(color: c.onSurface, fontSize: 26, height: 1.5, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 18),
-              Text(phrase, key: const Key('moment-card-phrase'), style: TextStyle(color: c.onSurface.withValues(alpha: 0.75), fontSize: 15, height: 1.5)),
+              Text(phrase, key: const Key('moment-card-phrase'), style: TextStyle(color: c.onSurface.withValues(alpha: 0.75), fontSize: GlowType.rowTitle, height: 1.5)),
               const Spacer(),
               Row(
                 children: <Widget>[

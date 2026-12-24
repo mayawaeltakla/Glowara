@@ -212,7 +212,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                               ),
                               Text(
                                 context.tr('noDataYetSub'),
-                                style: TextStyle(fontSize: 11.5, color: c.onSurfaceVariant, height: 1.5),
+                                style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant, height: 1.5),
                               ),
                             ],
                           ),
@@ -325,7 +325,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   GlowCard(
                     child: Text(
                       context.tr('noSubjectsSub'),
-                      style: TextStyle(fontSize: 12.5, color: c.onSurfaceVariant),
+                      style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant),
                     ),
                   )
                 else
@@ -391,7 +391,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           ),
                           Text(
                             '${_metricLabel(context, goal.metric)} • $value ${context.tr('goalOfTarget')} ${goal.target}',
-                            style: TextStyle(fontSize: 11.5, color: c.onSurfaceVariant),
+                            style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                           ),
                           const SizedBox(height: 6),
                           GlowProgress(value: ratio),

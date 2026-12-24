@@ -120,7 +120,7 @@ class _VisionScreenState extends State<VisionScreen> {
               Image.memory(photo.bytes, key: Key('vb-photo-${i.id}'), height: 120, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox(height: 60, child: Icon(Icons.broken_image_outlined))),
             Padding(
               padding: const EdgeInsets.all(12),
-              child: Text(i.text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.5)),
+              child: Text(i.text, textAlign: TextAlign.center, style: const TextStyle(fontSize: GlowType.rowTitle, fontWeight: FontWeight.w600, height: 1.5)),
             ),
           ],
         ),

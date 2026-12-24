@@ -197,7 +197,7 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                     onTap: () => _toggle(r, s, !(_day?.isDone(r.id, s.id) ?? false)),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text(s.text, style: const TextStyle(fontSize: 14)),
+                      child: Text(s.text, style: const TextStyle(fontSize: GlowType.groupTitle)),
                     ),
                   ),
                 ),
