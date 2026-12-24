@@ -229,7 +229,9 @@ class _WorshipScreenState extends State<WorshipScreen> {
                   return GlowCard(
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    child: ListTile(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: ListTile(
                       leading: Icon(
                         done ? Icons.check_circle : Icons.mosque_outlined,
                         color: done ? c.success : c.primary,
@@ -250,6 +252,7 @@ class _WorshipScreenState extends State<WorshipScreen> {
                         onChanged: (_) => _togglePrayer(item),
                       ),
                       onTap: () => _togglePrayer(item),
+                    )),
                     ),
                   );
                 }),
@@ -310,7 +313,9 @@ class _WorshipScreenState extends State<WorshipScreen> {
                   return GlowCard(
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    child: ListTile(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: ListTile(
                       leading: Icon(isDhikr ? Icons.wb_twilight : (isDua ? Icons.front_hand_outlined : Icons.info_outline), color: c.gold),
                       title: Text(isArabic ? item.titleAr : item.titleEn),
                       subtitle: Text(
@@ -327,6 +332,7 @@ class _WorshipScreenState extends State<WorshipScreen> {
                         await context.push(item.reference == 'morning' ? '/adhkar/morning' : '/adhkar/evening');
                         if (mounted) _load();
                       },
+                    )),
                     ),
                   );
                 }),
@@ -339,7 +345,9 @@ class _WorshipScreenState extends State<WorshipScreen> {
                   return GlowCard(
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    child: ListTile(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: ListTile(
                       leading: Icon(Icons.add_circle_outline, color: c.primary),
                       title: Text(isArabic ? item.titleAr : item.titleEn),
                       subtitle: Text(
@@ -348,6 +356,7 @@ class _WorshipScreenState extends State<WorshipScreen> {
                       ),
                       trailing: Icon(Icons.chevron_right, color: c.onSurfaceVariant),
                       onTap: () => _openCounter(item),
+                    )),
                     ),
                   );
                 }),
