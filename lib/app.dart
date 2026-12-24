@@ -485,6 +485,9 @@ class _TabBack extends StatelessWidget {
   Widget build(BuildContext context) {
     return BackButtonListener(
       onBackButtonPressed: () async {
+        // صفحة مفتوحة فوق التبويب (القرآن، الأدعية…): الرجوع يغلقها هي أولًا،
+        // لا يقفز إلى «اليوم».
+        if (Navigator.of(context, rootNavigator: true).canPop()) return false;
         final menu = ShellMenu.maybeOf(context);
         if (menu != null && menu.isOpen()) {
           menu.close();

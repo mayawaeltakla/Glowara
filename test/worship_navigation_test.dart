@@ -169,4 +169,16 @@ void main() {
     await _settle(tester);
     expect(tester.widget<AdhkarScreen>(find.byType(AdhkarScreen)).morning, isFalse);
   });
+
+  testWidgets('system back from a page opened over a tab closes that page first, not Today', (tester) async {
+    final handle = tester.ensureSemantics();
+    final router = await _pumpApp(tester, state);
+    await tester.tap(find.bySemanticsLabel('عبادتي'));
+    await _settle(tester);
+    router.push('/quran');
+    await _settle(tester);
+    await _systemBack(tester);
+    expect(find.byType(WorshipScreen), findsOneWidget);
+    handle.dispose();
+  });
 }
