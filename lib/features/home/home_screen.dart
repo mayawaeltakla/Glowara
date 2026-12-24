@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:glowara/core/models/home_next.dart';
 import 'package:glowara/core/repositories/appointment_repository.dart';
 import 'package:glowara/core/repositories/challenge_repository.dart';
+import 'package:glowara/core/repositories/program_repository.dart';
+import 'package:glowara/core/models/program_models.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:glowara/core/navigation/shell_menu.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
@@ -72,8 +74,20 @@ class _HomeScreenState extends State<HomeScreen> {
       final uid = state.userId;
       final appts = await AppointmentRepository(state.db).all(uid);
       final challenges = await ChallengeRepository(state.db).all(uid);
+      final programRepo = ProgramRepository(state.db);
+      await programRepo.activatePacks(uid);
+      final runs = await programRepo.all(uid);
       if (!mounted) return;
-      setState(() => _next = buildNextItems(appointments: appts, challenges: challenges, now: now));
+      final lang = Localizations.localeOf(context).languageCode;
+      setState(
+        () => _next = buildNextItems(
+          appointments: appts,
+          challenges: challenges,
+          now: now,
+          programs: runs,
+          programTitle: (id) => programById(id)?.titleFor(lang),
+        ),
+      );
     } catch (_) {
       if (mounted) setState(() => _next = const <NextItem>[]);
     }
@@ -381,9 +395,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Row(
                             children: <Widget>[
                               GlowIconBadge(
-                                icon: item.kind == NextKind.appointment
-                                    ? Icons.event_available_outlined
-                                    : Icons.flag_outlined,
+                                icon: switch (item.kind) {
+                                  NextKind.appointment => Icons.event_available_outlined,
+                                  NextKind.program => Icons.route_outlined,
+                                  NextKind.challenge => Icons.flag_outlined,
+                                },
                                 tone: c.gold,
                                 size: 36,
                               ),
@@ -402,7 +418,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     Text(
                                       item.kind == NextKind.appointment
                                           ? _nextWhen(item.when!, now, locale)
-                                          : context.tr('nxChallengeTick'),
+                                          : item.kind == NextKind.program
+                                              ? context.tr('nxProgramTick')
+                                              : context.tr('nxChallengeTick'),
                                       style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
                                     ),
                                   ],
