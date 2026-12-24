@@ -7,11 +7,9 @@ import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
 import 'package:glowara/core/state/app_state.dart';
 import 'package:glowara/core/theme/app_theme.dart';
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:glowara/core/utils/date_utils.dart';
 import 'package:glowara/core/widgets/glow_widgets.dart';
-import 'package:glowara/features/worship/adhkar_screen.dart';
-import 'package:glowara/features/worship/dua_screen.dart';
-import 'package:glowara/features/worship/prayer_times_screen.dart';
 import 'package:go_router/go_router.dart';
 
 class WorshipScreen extends StatefulWidget {
@@ -171,9 +169,7 @@ class _WorshipScreenState extends State<WorshipScreen> {
               padding: const EdgeInsets.only(bottom: 24),
               children: <Widget>[
                 GlowCard(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const PrayerTimesScreen()),
-                  ),
+                  onTap: () => context.push('/prayer-times'),
                   child: Row(
                     children: <Widget>[
                       Icon(Icons.access_time_filled, color: c.gold),
@@ -247,7 +243,7 @@ class _WorshipScreenState extends State<WorshipScreen> {
                       ),
                       subtitle: Text(
                         done ? context.tr('completedToday') : context.tr('markPrayer'),
-                        style: TextStyle(fontSize: 10.5, color: c.onSurfaceVariant),
+                        style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                       ),
                       trailing: Checkbox(
                         value: done,
@@ -319,20 +315,16 @@ class _WorshipScreenState extends State<WorshipScreen> {
                       title: Text(isArabic ? item.titleAr : item.titleEn),
                       subtitle: Text(
                         isDhikr ? 'نصوص وعدّاد يومي' : (isDua ? 'أدعية للقراءة والنسخ' : context.tr('sourcePending')),
-                        style: TextStyle(fontSize: 10.5, color: c.onSurfaceVariant),
+                        style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                       ),
                       trailing: Icon(Icons.chevron_right, color: c.onSurfaceVariant),
                       onTap: () async {
                         if (isDua) {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => const DuaScreen()),
-                          );
+                          await context.push('/dua');
                           return;
                         }
                         if (!isDhikr) return _showSourcePending(item);
-                        await Navigator.of(context).push(MaterialPageRoute<void>(
-                          builder: (_) => AdhkarScreen(morning: item.reference == 'morning'),
-                        ));
+                        await context.push(item.reference == 'morning' ? '/adhkar/morning' : '/adhkar/evening');
                         if (mounted) _load();
                       },
                     ),
@@ -352,7 +344,7 @@ class _WorshipScreenState extends State<WorshipScreen> {
                       title: Text(isArabic ? item.titleAr : item.titleEn),
                       subtitle: Text(
                         context.tr('tasbihHint'),
-                        style: TextStyle(fontSize: 10.5, color: c.onSurfaceVariant),
+                        style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                       ),
                       trailing: Icon(Icons.chevron_right, color: c.onSurfaceVariant),
                       onTap: () => _openCounter(item),
@@ -424,7 +416,7 @@ class _TasbihDialogState extends State<_TasbihDialog> {
           Text(
             context.tr('tasbihHint'),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 10.5, color: c.onSurfaceVariant, height: 1.5),
+            style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant, height: 1.5),
           ),
         ],
       ),
