@@ -71,7 +71,7 @@ SPLASH_STYLES_V31 = """<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowSplashScreenBackground">@color/glowara_splash_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/glowara_splash_icon</item>
         <item name="android:windowBackground">@drawable/launch_background</item>
     </style>
 </resources>
@@ -89,6 +89,12 @@ def patch_android_splash() -> None:
         target = res / drawable
         target.mkdir(parents=True, exist_ok=True)
         (target / 'launch_background.xml').write_text(LAUNCH_BACKGROUND, encoding='utf-8')
+    # أيقونة شاشة البداية (أندرويد 12+): الشعار داخل الدائرة الآمنة على خلفية شفافة.
+    splash_icon = ICONS / 'android' / 'splash' / 'glowara_splash_icon.png'
+    if splash_icon.is_file():
+        nodpi = res / 'drawable-nodpi'
+        nodpi.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(splash_icon, nodpi / 'glowara_splash_icon.png')
     (res / 'values-v31').mkdir(parents=True, exist_ok=True)
     (res / 'values-v31' / 'styles.xml').write_text(SPLASH_STYLES_V31, encoding='utf-8')
     print('android: شاشة البداية (launch_background + values-v31)')
