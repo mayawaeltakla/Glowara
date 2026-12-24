@@ -532,15 +532,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
                   children: <Widget>[
                     TextButton(
                       key: const Key('home-prayer-no'),
                       onPressed: _hidePrayerOffer,
                       child: Text(context.tr('nxPrayerNo')),
                     ),
-                    const SizedBox(width: 8),
                     FilledButton.tonal(
                       key: const Key('home-prayer-allow'),
                       onPressed: _allowPrayerLocation,
