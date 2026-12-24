@@ -7,6 +7,9 @@ import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:glowara/core/models/home_next.dart';
+import 'package:glowara/core/models/home_prayer.dart';
+import 'package:glowara/core/services/device_location.dart';
+import 'package:glowara/core/services/prayer_service.dart' show kDefaultPrayerMethod;
 import 'package:glowara/core/repositories/appointment_repository.dart';
 import 'package:glowara/core/repositories/challenge_repository.dart';
 import 'package:glowara/core/repositories/program_repository.dart';
@@ -32,7 +35,10 @@ import 'package:glowara/features/worship/dua_screen.dart' show kDuas;
 import 'package:go_router/go_router.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.locator = const GeolocatorLocator()});
+
+  /// مصدر موقع الجهاز (يُستبدل في الاختبارات).
+  final DeviceLocator locator;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -68,6 +74,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   List<NextItem> _next = const <NextItem>[];
+  bool _prayerOn = false;
+  bool _prayerOfferHidden = true; // حتى يُقرأ الإعداد، فلا يومض العرض
 
   /// «التالي لك»: مواعيد وتحدّيات فقط. فشلها لا يمنع بقية الرئيسية.
   Future<void> _loadNext(AppState state, DateTime now) async {
@@ -78,8 +86,26 @@ class _HomeScreenState extends State<HomeScreen> {
       final programRepo = ProgramRepository(state.db);
       await programRepo.activatePacks(uid);
       final runs = await programRepo.all(uid);
+      final settings = state.settings;
+      final loc = parsePrayerLoc(await settings.get<String>(kPrayerLocKey));
+      final offerHidden = (await settings.get<bool>(kPrayerOfferHiddenKey)) ?? false;
+      NextItem? prayerItem;
+      if (loc != null) {
+        final method = await settings.get<String>('prayer_method');
+        final madhab = await settings.get<String>('prayer_madhab');
+        final np = nextPrayerAt(
+          lat: loc.lat,
+          lon: loc.lon,
+          method: method ?? kDefaultPrayerMethod,
+          hanafi: madhab == 'hanafi',
+          now: now,
+        );
+        prayerItem = NextItem(kind: NextKind.prayer, title: np.id, route: '/worship', when: np.time);
+      }
       if (!mounted) return;
       final lang = Localizations.localeOf(context).languageCode;
+      _prayerOn = loc != null;
+      _prayerOfferHidden = offerHidden;
       setState(
         () => _next = buildNextItems(
           appointments: appts,
@@ -87,11 +113,53 @@ class _HomeScreenState extends State<HomeScreen> {
           now: now,
           programs: runs,
           programTitle: (id) => programById(id)?.titleFor(lang),
+          prayer: prayerItem,
         ),
       );
     } catch (_) {
       if (mounted) setState(() => _next = const <NextItem>[]);
     }
+  }
+
+  static const Map<String, String> _prayerKeys = <String, String>{
+    'fajr': 'ptFajr',
+    'dhuhr': 'ptDhuhr',
+    'asr': 'ptAsr',
+    'maghrib': 'ptMaghrib',
+    'isha': 'ptIsha',
+  };
+
+  Future<void> _allowPrayerLocation() async {
+    final state = AppState.of(context);
+    final out = await widget.locator.locate();
+    if (!mounted) return;
+    if (out.status == LocationStatus.ok && out.lat != null && out.lon != null) {
+      await state.settings.set(kPrayerLocKey, encodePrayerLoc(out.lat!, out.lon!));
+      await _loadNext(state, DateTime.now());
+      return;
+    }
+    final key = switch (out.status) {
+      LocationStatus.denied => 'nxLocDenied',
+      LocationStatus.deniedForever => 'nxLocForever',
+      LocationStatus.serviceOff => 'nxLocServiceOff',
+      _ => 'nxLocFailed',
+    };
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr(key))));
+  }
+
+  Future<void> _hidePrayerOffer() async {
+    final state = AppState.of(context);
+    setState(() => _prayerOfferHidden = true);
+    await state.settings.set(kPrayerOfferHiddenKey, true);
+  }
+
+  Future<void> _stopPrayerLocation() async {
+    final state = AppState.of(context);
+    await state.settings.remove(kPrayerLocKey);
+    await state.settings.set(kPrayerOfferHiddenKey, false);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('nxPrayerOffDone'))));
+    await _loadNext(state, DateTime.now());
   }
 
   String _nextWhen(DateTime d, DateTime now, String locale) {
@@ -374,9 +442,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 16),
 
       ],
-      'next': _next.isEmpty
-          ? <Widget>[]
-          : <Widget>[
+      'next': <Widget>[
+        if (_next.isNotEmpty) ...<Widget>[
               GlowCard(
                 key: const Key('home-next'),
                 child: Column(
@@ -400,6 +467,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   NextKind.appointment => Icons.event_available_outlined,
                                   NextKind.program => Icons.route_outlined,
                                   NextKind.challenge => Icons.flag_outlined,
+                                  NextKind.prayer => Icons.mosque_outlined,
                                 },
                                 tone: c.gold,
                                 size: 36,
@@ -411,13 +479,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: <Widget>[
                                     Text(
-                                      item.title,
+                                      item.kind == NextKind.prayer ? context.tr(_prayerKeys[item.title] ?? 'ptFajr') : item.title,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(fontWeight: FontWeight.w700, color: c.onSurface),
                                     ),
                                     Text(
-                                      item.kind == NextKind.appointment
+                                      item.kind == NextKind.appointment || item.kind == NextKind.prayer
                                           ? _nextWhen(item.when!, now, locale)
                                           : item.kind == NextKind.program
                                               ? context.tr('nxProgramTick')
@@ -427,7 +495,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ],
                                 ),
                               ),
-                              Icon(Icons.chevron_right, color: c.onSurfaceVariant),
+                              if (item.kind == NextKind.prayer)
+                                IconButton(
+                                  key: const Key('home-prayer-off'),
+                                  tooltip: context.tr('nxPrayerOff'),
+                                  icon: Icon(Icons.location_off_outlined, color: c.onSurfaceVariant),
+                                  onPressed: _stopPrayerLocation,
+                                )
+                              else
+                                Icon(Icons.chevron_right, color: c.onSurfaceVariant),
                             ],
                           ),
                         ),
@@ -436,7 +512,48 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-            ],
+        ],
+        if (!_prayerOn && !_prayerOfferHidden) ...<Widget>[
+          GlowCard(
+            key: const Key('home-prayer-offer'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    GlowIconBadge(icon: Icons.mosque_outlined, tone: c.gold, size: 36),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        context.tr('nxPrayerOffer'),
+                        style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  children: <Widget>[
+                    TextButton(
+                      key: const Key('home-prayer-no'),
+                      onPressed: _hidePrayerOffer,
+                      child: Text(context.tr('nxPrayerNo')),
+                    ),
+                    FilledButton.tonal(
+                      key: const Key('home-prayer-allow'),
+                      onPressed: _allowPrayerLocation,
+                      child: Text(context.tr('nxPrayerAllow')),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+      ],
       'moment': <Widget>[
         GlowCard(
           child: InkWell(

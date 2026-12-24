@@ -106,6 +106,9 @@ jobs:
       - name: Prepare Android for local notifications
         run: python3 tool/apply_android_notifications.py
 
+      - name: Add the approximate-location permission (prayer card)
+        run: python3 tool/apply_android_location.py
+
       - name: Add the home-screen widget (test build only)
         run: python3 tool/apply_android_widget.py
 
