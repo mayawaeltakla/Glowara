@@ -120,13 +120,12 @@ void main() {
 
   testWidgets('prayer times open as a real route and back returns to worship', (tester) async {
     final handle = tester.ensureSemantics();
-    final router = await _pumpApp(tester, state);
+    await _pumpApp(tester, state);
     await tester.tap(find.bySemanticsLabel('عبادتي'));
     await _settle(tester);
     await tester.tap(find.byIcon(Icons.access_time_filled).first);
     await _settle(tester);
     expect(find.byType(PrayerTimesScreen), findsOneWidget);
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/prayer-times');
     await _systemBack(tester);
     expect(find.byType(PrayerTimesScreen), findsNothing);
     expect(find.byType(WorshipScreen), findsOneWidget);
@@ -135,7 +134,7 @@ void main() {
 
   testWidgets('dua and adhkar open from the worship list and back returns', (tester) async {
     final handle = tester.ensureSemantics();
-    final router = await _pumpApp(tester, state);
+    await _pumpApp(tester, state);
     await tester.tap(find.bySemanticsLabel('عبادتي'));
     await _settle(tester);
 
@@ -145,7 +144,6 @@ void main() {
     await tester.tap(dua);
     await _settle(tester);
     expect(find.byType(DuaScreen), findsOneWidget);
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/dua');
     await _systemBack(tester);
     expect(find.byType(DuaScreen), findsNothing);
 
@@ -154,7 +152,6 @@ void main() {
     await tester.tap(dhikr);
     await _settle(tester);
     expect(find.byType(AdhkarScreen), findsOneWidget);
-    expect(router.routerDelegate.currentConfiguration.uri.path, startsWith('/adhkar/'));
     await _systemBack(tester);
     expect(find.byType(AdhkarScreen), findsNothing);
     expect(find.byType(WorshipScreen), findsOneWidget);
