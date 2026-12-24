@@ -1,6 +1,7 @@
 /// روتيناتي: روتينات اليوم بخانات علامة، وقائمة كل الروتينات. بلا نسب ولا سلاسل.
 library glowara.feature.routines;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/routine_models.dart';
@@ -113,13 +114,13 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                 Text(
                   context.tr('rtNote'),
                   key: const Key('rt-note'),
-                  style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6),
+                  style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6),
                 ),
                 const SizedBox(height: 12),
                 if (!_loading && _routines.isNotEmpty) ...<Widget>[
                   GlowSectionTitle(title: context.tr('rtTodayTitle')),
                   if (todays.isEmpty)
-                    Text(context.tr('rtNoneToday'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 13)),
+                    Text(context.tr('rtNoneToday'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary)),
                   for (final r in todays) _todayCard(r, c),
                   const SizedBox(height: 8),
                   GlowSectionTitle(title: context.tr('rtAllTitle')),
@@ -138,7 +139,7 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                                   Text(r.name, style: TextStyle(fontWeight: FontWeight.w700, color: c.onSurface)),
                                   Text(
                                     '${context.tr(routineKindKey(r.kind))} · ${r.steps.length}',
-                                    style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                                    style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                                   ),
                                 ],
                               ),

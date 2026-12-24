@@ -4,6 +4,7 @@ library glowara.feature.settings;
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -280,7 +281,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: <Widget>[
               Text(
                 context.tr('importHint'),
-                style: const TextStyle(fontSize: 12),
+                style: const TextStyle(fontSize: GlowType.caption),
               ),
               const SizedBox(height: 10),
               TextField(
@@ -820,7 +821,7 @@ class _Section extends StatelessWidget {
           child: Text(
             title,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: GlowType.caption,
               fontWeight: FontWeight.w700,
               color: c.onSurfaceVariant,
               letterSpacing: 0.3,

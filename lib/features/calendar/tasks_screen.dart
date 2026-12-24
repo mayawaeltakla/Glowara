@@ -1,6 +1,7 @@
 /// المهام والتقويم: عرض يومي، إضافة وتعديل وحذف، وحفظ محلي.
 library glowara.feature.calendar.tasks_screen;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
@@ -344,7 +345,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                     padding: const EdgeInsetsDirectional.only(start: 12, end: 8, bottom: 6),
                                     child: Text(
                                       task.description!,
-                                      style: TextStyle(fontSize: 12, color: c.onSurfaceVariant, height: 1.5),
+                                      style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant, height: 1.5),
                                     ),
                                   ),
                                 Padding(
@@ -608,7 +609,7 @@ class _TaskDialogState extends State<_TaskDialog> {
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   context.tr('days'),
-                  style: const TextStyle(fontSize: 12),
+                  style: const TextStyle(fontSize: GlowType.caption),
                 ),
               ),
               const SizedBox(height: 6),
@@ -642,7 +643,7 @@ class _TaskDialogState extends State<_TaskDialog> {
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 context.tr('priority'),
-                style: const TextStyle(fontSize: 12),
+                style: const TextStyle(fontSize: GlowType.caption),
               ),
             ),
             const SizedBox(height: 6),

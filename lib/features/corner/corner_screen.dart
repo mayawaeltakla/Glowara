@@ -1,6 +1,7 @@
 /// ركني الصغير: قائمة المدخلات. المختومة لا يظهر نصها حتى يحين تاريخها.
 library glowara.feature.corner;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/corner_models.dart';
@@ -90,7 +91,7 @@ class _CornerScreenState extends State<CornerScreen> {
                 Text(
                   context.tr('cnNote'),
                   key: const Key('cn-note'),
-                  style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6),
+                  style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6),
                 ),
                 const SizedBox(height: 12),
                 if (_entries.isNotEmpty)
@@ -145,7 +146,7 @@ class _CornerScreenState extends State<CornerScreen> {
                     sealed && openDate != null
                         ? '${context.tr(cornerKindKey(e.kind))} · ${context.tr('cnSealed')} ${formatShortDate(openDate, locale)}'
                         : context.tr(cornerKindKey(e.kind)),
-                    style: TextStyle(fontSize: 12, color: c.primary),
+                    style: TextStyle(fontSize: GlowType.caption, color: c.primary),
                   ),
                   // نص المختومة لا يظهر في القائمة أبدًا.
                   if (!sealed)
@@ -153,7 +154,7 @@ class _CornerScreenState extends State<CornerScreen> {
                       e.text,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                      style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                     ),
                 ],
               ),

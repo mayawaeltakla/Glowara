@@ -1,6 +1,7 @@
 /// حلم: إنشاء وتعديل (العنوان والرغبة والمرحلة والموعد) وخطواته الصغيرة.
 library glowara.feature.dream;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/dream_models.dart';
@@ -235,7 +236,7 @@ class _DreamScreenState extends State<DreamScreen> {
                       if (_dream!.steps.isEmpty)
                         Text(context.tr('drNoSteps'), style: TextStyle(color: c.onSurfaceVariant))
                       else
-                        Text(dreamStepsLine(context, _dream!), key: const Key('dr-steps-count'), style: TextStyle(fontSize: 12, color: c.primary)),
+                        Text(dreamStepsLine(context, _dream!), key: const Key('dr-steps-count'), style: TextStyle(fontSize: GlowType.caption, color: c.primary)),
                       for (final s in _dream!.steps)
                         Row(
                           key: Key('dr-step-row-${s.id}'),

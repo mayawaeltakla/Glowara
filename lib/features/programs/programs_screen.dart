@@ -1,6 +1,7 @@
 /// برامجي: قائمة البرامج وتفاصيل كل برنامج وخطوة اليوم.
 library glowara.feature.programs;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/program_models.dart';
@@ -71,7 +72,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
           : ListView(
               children: <Widget>[
                 if (_loading) const LinearProgressIndicator(minHeight: 2),
-                Text(context.tr('pgNote'), key: const Key('pg-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+                Text(context.tr('pgNote'), key: const Key('pg-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
                 const SizedBox(height: 12),
                 for (final p in <ProgramDef>[...kPrograms, ...importedPrograms])
                   Padding(
@@ -84,8 +85,8 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                         children: <Widget>[
                           Text(p.titleFor(locale), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                           const SizedBox(height: 4),
-                          if (p.imported) Text(context.tr('pgFrom').replaceAll('{name}', p.issuer!), key: Key('pg-issuer-${p.id}'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
-                          Text(p.introFor(locale), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+                          if (p.imported) Text(context.tr('pgFrom').replaceAll('{name}', p.issuer!), key: Key('pg-issuer-${p.id}'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
+                          Text(p.introFor(locale), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
                           const SizedBox(height: 8),
                           Text(_status(p, _runs[p.id]), key: Key('pg-status-${p.id}'), style: TextStyle(color: c.primary, fontWeight: FontWeight.w600)),
                         ],
@@ -214,7 +215,7 @@ class _ProgramScreenState extends State<ProgramScreen> {
           : ListView(
               children: <Widget>[
                 if (_loading) const LinearProgressIndicator(minHeight: 2),
-                if (def.imported) Text(context.tr('pgFrom').replaceAll('{name}', def.issuer!), key: const Key('pg-issuer'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+                if (def.imported) Text(context.tr('pgFrom').replaceAll('{name}', def.issuer!), key: const Key('pg-issuer'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
                 Text(def.introFor(locale), style: TextStyle(color: c.onSurfaceVariant, height: 1.7)),
                 const SizedBox(height: 12),
                 if (!_loading && run == null)
@@ -229,7 +230,7 @@ class _ProgramScreenState extends State<ProgramScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(context.tr('pgToday'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+                        Text(context.tr('pgToday'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
                         const SizedBox(height: 4),
                         Text(context.tr('pgStepOf').replaceAll('{n}', '$next').replaceAll('{t}', '${def.days}'), key: const Key('pg-step-label'), style: const TextStyle(fontWeight: FontWeight.w700)),
                         const SizedBox(height: 6),
@@ -324,7 +325,7 @@ class _ImportPackDialogState extends State<_ImportPackDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(context.tr('pgImportNote'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+            Text(context.tr('pgImportNote'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
             const SizedBox(height: 8),
             TextField(key: const Key('pg-pack-text'), controller: _text, maxLines: 6, onChanged: (_) => setState(() {
                   _pack = null;

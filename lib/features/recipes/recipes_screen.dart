@@ -1,6 +1,7 @@
 /// دفتر وصفاتي: قائمة وبحث ومفضّلة، وشاشة تحرير الوصفة مع نسخ المكوّنات.
 library glowara.feature.recipes;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
@@ -98,7 +99,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
                               children: <Widget>[
                                 Text(r.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                                 const SizedBox(height: 2),
-                                Text(context.tr('rcIngCount').replaceAll('{n}', '${r.ingredients.length}'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+                                Text(context.tr('rcIngCount').replaceAll('{n}', '${r.ingredients.length}'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
                               ],
                             ),
                           ),

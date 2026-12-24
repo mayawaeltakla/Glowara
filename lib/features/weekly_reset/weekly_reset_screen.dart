@@ -4,6 +4,7 @@
 /// في الملخص. ما تكتبه محفوظ على الجهاز كبقية البيانات (ليس مقفلًا بالرمز).
 library glowara.feature.weekly_reset;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
@@ -270,12 +271,12 @@ class _WeeklyResetScreenState extends State<WeeklyResetScreen> {
                 const SizedBox(height: 12),
                 Text(
                   context.tr('wkPrivacyNote'),
-                  style: TextStyle(color: c.onSurfaceVariant, fontSize: 12),
+                  style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   context.tr('wkNoAuto'),
-                  style: TextStyle(color: c.onSurfaceVariant, fontSize: 12),
+                  style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption),
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
@@ -307,7 +308,7 @@ class _WeeklyResetScreenState extends State<WeeklyResetScreen> {
                             Expanded(
                               child: Text(
                                 _rangeLabel(parseDateKey(r.weekStart) ?? _weekStart, state.locale),
-                                style: TextStyle(color: c.onSurface, fontSize: 13),
+                                style: TextStyle(color: c.onSurface, fontSize: GlowType.secondary),
                               ),
                             ),
                           ],
@@ -343,7 +344,7 @@ class _WeeklyResetScreenState extends State<WeeklyResetScreen> {
           ),
           const SizedBox(height: 8),
           if (s.isEmpty)
-            Text(context.tr('wkSummaryEmpty'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 13))
+            Text(context.tr('wkSummaryEmpty'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary))
           else ...<Widget>[
             for (final line in lines)
               Padding(
@@ -456,7 +457,7 @@ class _WeeklyResetScreenState extends State<WeeklyResetScreen> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
                       context.tr('wkNoHabits'),
-                      style: TextStyle(color: c.onSurfaceVariant, fontSize: 13),
+                      style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary),
                     ),
                   )
                 : Padding(

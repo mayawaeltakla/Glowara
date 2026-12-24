@@ -1,6 +1,7 @@
 /// اختبار المفردات: اختيار من متعدد مولّد من بطاقات المستخدمة.
 library glowara.feature.language.quiz;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/repositories/language_repository.dart';
@@ -105,7 +106,7 @@ class _QuizScreenState extends State<QuizScreen> {
             child: Center(
               child: Text(
                 '${_index + 1}/${_items.length}',
-                style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
               ),
             ),
           ),

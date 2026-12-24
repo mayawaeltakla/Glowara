@@ -3,6 +3,7 @@ library glowara.feature.home;
 
 import 'dart:math' as math;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:glowara/core/models/home_next.dart';
@@ -421,7 +422,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           : item.kind == NextKind.program
                                               ? context.tr('nxProgramTick')
                                               : context.tr('nxChallengeTick'),
-                                      style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                                      style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                                     ),
                                   ],
                                 ),
@@ -450,7 +451,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(context.tr('moTitle'), style: const TextStyle(fontWeight: FontWeight.w700)),
-                      Text(context.tr('moHomeLine'), style: TextStyle(color: context.glowColors.onSurfaceVariant, fontSize: 12)),
+                      Text(context.tr('moHomeLine'), style: TextStyle(color: context.glowColors.onSurfaceVariant, fontSize: GlowType.caption)),
                     ],
                   ),
                 ),
@@ -474,7 +475,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           Expanded(
                             child: Text(
                               context.tr('waterReminderBanner'),
-                              style: TextStyle(fontSize: 13, color: c.onSurface),
+                              style: TextStyle(fontSize: GlowType.secondary, color: c.onSurface),
                             ),
                           ),
                           TextButton(
@@ -629,7 +630,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     GlowCard(
                       child: Text(
                         context.tr('noTasksToday'),
-                        style: TextStyle(color: c.onSurfaceVariant, fontSize: 13),
+                        style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary),
                       ),
                     )
                   else
@@ -661,7 +662,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     GlowCard(
                       child: Text(
                         context.tr('noHabitsToday'),
-                        style: TextStyle(color: c.onSurfaceVariant, fontSize: 13),
+                        style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary),
                       ),
                     )
                   else
@@ -752,7 +753,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         color: c.onSurfaceVariant,
-                                        fontSize: 12,
+                                        fontSize: GlowType.caption,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -782,7 +783,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 6),
                   Text(
                     context.tr('homeProgressHint'),
-                    style: TextStyle(color: c.onSurfaceVariant, fontSize: 13),
+                    style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary),
                   ),
                   const SizedBox(height: 14),
                   const SearchEntryBar(),
@@ -809,7 +810,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: 4),
                           Text(
                             context.tr('wkHomeBody'),
-                            style: TextStyle(fontSize: 13, color: c.onSurfaceVariant, height: 1.5),
+                            style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant, height: 1.5),
                           ),
                           const SizedBox(height: 8),
                           Wrap(
@@ -847,7 +848,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: 4),
                           Text(
                             context.tr('ucNoticeBody'),
-                            style: TextStyle(fontSize: 13, color: c.onSurfaceVariant, height: 1.5),
+                            style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant, height: 1.5),
                           ),
                           const SizedBox(height: 8),
                           Wrap(
@@ -889,7 +890,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   context.tr('backupDueSub'),
-                                  style: TextStyle(fontSize: 12, color: c.onSurfaceVariant, height: 1.5),
+                                  style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant, height: 1.5),
                                 ),
                               ],
                             ),
@@ -1314,7 +1315,7 @@ class _CornerTile extends StatelessWidget {
               sub,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+              style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
             ),
           ],
         ],
@@ -1391,7 +1392,7 @@ class _CheckRow extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           sub,
-                          style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                          style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                         ),
                       ],
                     ],

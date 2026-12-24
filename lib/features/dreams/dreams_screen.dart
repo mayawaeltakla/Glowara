@@ -1,6 +1,7 @@
 /// أحلامي: قائمة الأحلام بمرحلتها وموعدها وعدد خطواتها. بلا نسب ولا تنبيهات.
 library glowara.feature.dreams;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/dream_models.dart';
@@ -95,7 +96,7 @@ class _DreamsScreenState extends State<DreamsScreen> {
                 Text(
                   context.tr('drNote'),
                   key: const Key('dr-note'),
-                  style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6),
+                  style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6),
                 ),
                 const SizedBox(height: 12),
                 if (!_loading && _dreams.isEmpty)
@@ -117,7 +118,7 @@ class _DreamsScreenState extends State<DreamsScreen> {
                               if (d.targetDate != null && DateTime.tryParse(d.targetDate!) != null)
                                 formatShortDate(DateTime.parse(d.targetDate!), locale),
                             ].join(' · '),
-                            style: TextStyle(fontSize: 12, color: c.primary),
+                            style: TextStyle(fontSize: GlowType.caption, color: c.primary),
                           ),
                         ],
                       ),

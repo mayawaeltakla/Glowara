@@ -2,6 +2,7 @@
 /// الموجودة، دون نسب إنجاز ولا تقييم ولا كتابة في قاعدة البيانات.
 library glowara.feature.calendar.month_calendar;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:glowara/core/navigation/glow_nav.dart';
@@ -241,7 +242,7 @@ class _MonthCalendarScreenState extends State<MonthCalendarScreen> {
                 const SizedBox(height: 10),
                 Text(
                   sheetContext.tr('calLegendNote'),
-                  style: TextStyle(fontSize: 13, color: c.onSurfaceVariant),
+                  style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant),
                 ),
               ],
             ),

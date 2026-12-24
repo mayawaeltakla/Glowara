@@ -3,6 +3,7 @@ library glowara.feature.study.detail;
 
 import 'dart:async';
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/app_models.dart';
@@ -286,7 +287,7 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
                                 const SizedBox(width: 6),
                                 Text(
                                   '${context.tr('examDate')}: ${formatShortDate(subject.examDate!, locale)}',
-                                  style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                                  style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                                 ),
                               ],
                             ),
@@ -295,7 +296,7 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
                           if (subject.notes != null && subject.notes!.isNotEmpty) ...<Widget>[
                             Text(
                               subject.notes!,
-                              style: TextStyle(fontSize: 12, color: c.onSurfaceVariant, height: 1.5),
+                              style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant, height: 1.5),
                             ),
                             const SizedBox(height: 6),
                           ],
@@ -345,7 +346,7 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
         GlowCard(
           child: Text(
             context.tr('noUnitsSub'),
-            style: TextStyle(color: c.onSurfaceVariant, fontSize: 13),
+            style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary),
           ),
         )
       else
@@ -466,7 +467,7 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
         GlowCard(
           child: Text(
             context.tr('noSessions'),
-            style: TextStyle(color: c.onSurfaceVariant, fontSize: 13),
+            style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary),
           ),
         )
       else
@@ -486,7 +487,7 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
                   alignment: Alignment.center,
                   child: Text(
                     '${session.durationMinutes ?? 0}',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: c.primary, fontSize: 13),
+                    style: TextStyle(fontWeight: FontWeight.w700, color: c.primary, fontSize: GlowType.secondary),
                   ),
                 ),
                 const SizedBox(width: 10),

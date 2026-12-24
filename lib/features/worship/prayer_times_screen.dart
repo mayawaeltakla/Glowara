@@ -4,6 +4,7 @@ library glowara.feature.worship.prayer_times_screen;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/services/prayer_service.dart';
@@ -128,7 +129,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                 ),
                 if (hijri.isNotEmpty)
-                  Text(hijri, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                  Text(hijri, style: const TextStyle(color: Colors.white70, fontSize: GlowType.secondary)),
                 const SizedBox(height: 12),
                 if (next != null && untilNext != null)
                   Text(

@@ -1,6 +1,7 @@
 /// قسم الدعاء: أدعية زوّدتها صاحبة التطبيق، مع نسخ سريع.
 library glowara.feature.worship.dua_screen;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:glowara/core/state/app_state.dart';
@@ -378,7 +379,7 @@ class _DuaScreenState extends State<DuaScreen> {
                       padding: const EdgeInsets.only(bottom: 6),
                       child: Text(
                         dua.intro!,
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.primary),
+                        style: TextStyle(fontSize: GlowType.caption, fontWeight: FontWeight.w700, color: c.primary),
                       ),
                     ),
                   Text(
@@ -391,7 +392,7 @@ class _DuaScreenState extends State<DuaScreen> {
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         dua.note!,
-                        style: TextStyle(fontSize: 12, height: 1.6, color: c.primary),
+                        style: TextStyle(fontSize: GlowType.caption, height: 1.6, color: c.primary),
                       ),
                     ),
                   const SizedBox(height: 4),

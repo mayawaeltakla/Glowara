@@ -2,6 +2,7 @@
 library glowara.feature.moment;
 
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/moment_models.dart';
@@ -160,7 +161,7 @@ class _MomentScreenState extends State<MomentScreen> {
                     phrase: momentPhrase(locale, _now),
                   ),
                   const SizedBox(height: 10),
-                  Text(context.tr('moShareNote'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+                  Text(context.tr('moShareNote'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
                   const SizedBox(height: 6),
                   OutlinedButton.icon(
                     key: const Key('moment-share'),
@@ -180,7 +181,7 @@ class _MomentScreenState extends State<MomentScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(m.day, style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+                          Text(m.day, style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
                           if (m.morning != null) Text('${context.tr('moIntention')}: ${m.morning}'),
                           if (m.evening != null) Text('${context.tr('moGratitude')}: ${m.evening}'),
                         ],

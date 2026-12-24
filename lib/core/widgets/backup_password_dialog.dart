@@ -1,6 +1,7 @@
 /// نافذة كلمة سر النسخة المشفّرة: إنشاء (مع تأكيد وتحذير) أو إدخال لفك التشفير.
 library glowara.widgets.backup_password_dialog;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/security/backup_crypto.dart';
@@ -57,7 +58,7 @@ class _BackupPasswordDialogState extends State<BackupPasswordDialog> {
             if (widget.create)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Text(context.tr('bcWarning'), key: const Key('bc-warning'), style: const TextStyle(fontSize: 12, height: 1.6)),
+                child: Text(context.tr('bcWarning'), key: const Key('bc-warning'), style: const TextStyle(fontSize: GlowType.caption, height: 1.6)),
               ),
             TextField(
               key: const Key('bc-password'),

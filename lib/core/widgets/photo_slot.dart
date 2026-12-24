@@ -3,6 +3,7 @@ library glowara.widgets.photo_slot;
 
 import 'dart:typed_data';
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
@@ -114,7 +115,7 @@ class _PhotoSlotState extends State<PhotoSlot> {
           ],
         ),
         if (_error != null) Text(context.tr(_error!), key: const Key('photo-error'), style: TextStyle(color: c.error)),
-        Text(context.tr('phNote'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+        Text(context.tr('phNote'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
       ],
     );
   }

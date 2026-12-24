@@ -1,6 +1,7 @@
 /// مكتبتي: قائمة الكتب بتصفية حسب الحالة والتصنيف. بلا نسب ولا أهداف.
 library glowara.feature.library;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/library_models.dart';
@@ -101,7 +102,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 Text(
                   context.tr('lbNote'),
                   key: const Key('lb-note'),
-                  style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6),
+                  style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6),
                 ),
                 const SizedBox(height: 12),
                 if (_books.isNotEmpty) ...<Widget>[
@@ -160,14 +161,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
                               children: <Widget>[
                                 Text(b.title, style: TextStyle(fontWeight: FontWeight.w700, color: c.onSurface)),
                                 if (b.author.isNotEmpty)
-                                  Text(b.author, style: TextStyle(fontSize: 12, color: c.onSurfaceVariant)),
+                                  Text(b.author, style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant)),
                                 Text(
                                   <String>[
                                     context.tr(bookStatusKey(b.status)),
                                     if (b.status == 'reading' && bookPageLine(context, b).isNotEmpty) bookPageLine(context, b),
                                     if (b.category.isNotEmpty) b.category,
                                   ].join(' · '),
-                                  style: TextStyle(fontSize: 12, color: c.primary),
+                                  style: TextStyle(fontSize: GlowType.caption, color: c.primary),
                                 ),
                               ],
                             ),

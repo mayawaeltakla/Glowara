@@ -4,6 +4,7 @@
 /// تكتب سجلات خطة الوجبات وحدها.
 library glowara.feature.nutrition;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/nutrition_models.dart';
@@ -208,7 +209,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
                 Text(
                   context.tr('ntNote'),
                   key: const Key('nt-note'),
-                  style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6),
+                  style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6),
                 ),
                 const SizedBox(height: 12),
                 if (showSummary) ...<Widget>[
@@ -235,7 +236,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
           ),
           const SizedBox(height: 8),
           if (s.isEmpty)
-            Text(context.tr('ntSummaryEmpty'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 13))
+            Text(context.tr('ntSummaryEmpty'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary))
           else ...<Widget>[
             if (s.daysWithMeals > 0)
               Text(
@@ -249,7 +250,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
               ),
             if (s.groupsSeen.isNotEmpty) ...<Widget>[
               const SizedBox(height: 6),
-              Text(context.tr('ntGroupsSeen'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+              Text(context.tr('ntGroupsSeen'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
               const SizedBox(height: 4),
               Wrap(
                 spacing: 6,
@@ -294,7 +295,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
                         width: 76,
                         child: Text(
                           context.tr(type),
-                          style: TextStyle(color: c.onSurfaceVariant, fontSize: 12),
+                          style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption),
                         ),
                       ),
                       Expanded(
@@ -302,7 +303,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
                           _plan?.cell(key, type) ?? '+ ${context.tr('ntAddCell')}',
                           style: TextStyle(
                             color: _plan?.cell(key, type) == null ? c.onSurfaceVariant : c.onSurface,
-                            fontSize: 13,
+                            fontSize: GlowType.secondary,
                           ),
                         ),
                       ),

@@ -4,6 +4,7 @@
 /// المعلم يبقى مسجّلًا ولا يُسحب. الشاشة تكتب سجلات المعالم فقط.
 library glowara.feature.milestones;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/milestone_models.dart';
@@ -138,7 +139,7 @@ class _MilestonesScreenState extends State<MilestonesScreen> {
                   child: Text(
                     context.tr('msNote'),
                     key: const Key('ms-note'),
-                    style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6),
+                    style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6),
                   ),
                 ),
                 if (!_loading && earned.isEmpty)
@@ -208,7 +209,7 @@ class _MilestonesScreenState extends State<MilestonesScreen> {
                   const SizedBox(height: 2),
                   Text(
                     context.tr(e.def.bodyKey),
-                    style: TextStyle(fontSize: 13, color: c.onSurfaceVariant, height: 1.5),
+                    style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant, height: 1.5),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -247,13 +248,13 @@ class _MilestonesScreenState extends State<MilestonesScreen> {
                   const SizedBox(height: 2),
                   Text(
                     context.tr(e.def.bodyKey),
-                    style: TextStyle(fontSize: 13, color: c.onSurfaceVariant, height: 1.5),
+                    style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant, height: 1.5),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     '$current ${context.tr('of')} $threshold ${context.tr(_unitKey(e.def.metric))}',
                     key: Key('ms-progress-${e.def.id}'),
-                    style: TextStyle(fontSize: 12, color: c.onSurface),
+                    style: TextStyle(fontSize: GlowType.caption, color: c.onSurface),
                   ),
                   const SizedBox(height: 4),
                   GlowProgress(value: threshold == 0 ? 0 : current / threshold, height: 4),

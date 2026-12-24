@@ -1,6 +1,7 @@
 /// تحدّياتي: تحدٍّ لطيف تختارينه لنفسك، بلا نقاط ولا سلاسل ولا مقارنة.
 library glowara.feature.challenge;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/challenge_models.dart';
@@ -98,7 +99,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
           : ListView(
               children: <Widget>[
                 if (_loading) const LinearProgressIndicator(minHeight: 2),
-                Text(context.tr('chNote'), key: const Key('ch-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+                Text(context.tr('chNote'), key: const Key('ch-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
                 const SizedBox(height: 12),
                 if (!_loading && _items.isEmpty) Text(context.tr('chEmpty'), key: const Key('ch-empty'), style: TextStyle(color: c.onSurfaceVariant, height: 1.7)),
                 for (final ch in _items) Padding(padding: const EdgeInsets.only(bottom: 12), child: _card(ch, c)),
@@ -134,7 +135,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
             children: <Widget>[for (var d = 1; d <= ch.days; d++) _dot(ch, d, c)],
           ),
           const SizedBox(height: 8),
-          Text(context.tr('chPresent').replaceAll('{n}', '${ch.checkIns.length}'), key: Key('ch-present-${ch.id}'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+          Text(context.tr('chPresent').replaceAll('{n}', '${ch.checkIns.length}'), key: Key('ch-present-${ch.id}'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
           if (ended) Padding(padding: const EdgeInsets.only(top: 6), child: Text(context.tr('chEndedMsg'), style: const TextStyle(height: 1.6))),
         ],
       ),
@@ -157,7 +158,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
           color: done ? c.primary : Colors.transparent,
           border: Border.all(color: future ? c.border : c.primary),
         ),
-        child: Text('$d', style: TextStyle(fontSize: 12, color: done ? Colors.white : (future ? c.onSurfaceVariant : c.primary))),
+        child: Text('$d', style: TextStyle(fontSize: GlowType.caption, color: done ? Colors.white : (future ? c.onSurfaceVariant : c.primary))),
       ),
     );
   }

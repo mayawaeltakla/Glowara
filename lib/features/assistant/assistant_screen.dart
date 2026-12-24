@@ -1,6 +1,7 @@
 /// شاشة مساعد غلوارا: موافقة صريحة أولًا، ثم محادثة تبقى في الذاكرة فقط.
 library glowara.feature.assistant;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/services/assistant_client.dart';
@@ -144,7 +145,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
             children: <Widget>[
               Text(context.tr('asConsentTitle'), style: TextStyle(fontWeight: FontWeight.w700, color: c.onSurface)),
               const SizedBox(height: 8),
-              Text(context.tr('asConsentBody'), style: TextStyle(color: c.onSurfaceVariant, height: 1.6, fontSize: 13)),
+              Text(context.tr('asConsentBody'), style: TextStyle(color: c.onSurfaceVariant, height: 1.6, fontSize: GlowType.secondary)),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
@@ -175,7 +176,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
           child: ListView(
             key: const Key('as-list'),
             children: <Widget>[
-              Text(context.tr('asNote'), key: const Key('as-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+              Text(context.tr('asNote'), key: const Key('as-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
               const SizedBox(height: 10),
               if (_turns.isEmpty) Text(context.tr('asEmpty'), key: const Key('as-empty')),
               for (var i = 0; i < _turns.length; i++) _bubble(i, c),

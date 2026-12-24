@@ -1,6 +1,7 @@
 /// الأكاديمية: قائمة وحدات English A1 وحالة كل وحدة. بلا درجات ولا ترتيب.
 library glowara.feature.academy;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/academy_models.dart';
@@ -89,7 +90,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
                   child: Text(
                     context.tr('acNote'),
                     key: const Key('ac-note'),
-                    style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6),
+                    style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6),
                   ),
                 ),
                 if (curriculum != null) ...<Widget>[
@@ -145,11 +146,11 @@ class _AcademyScreenState extends State<AcademyScreen> {
                     textDirection: TextDirection.ltr,
                     style: TextStyle(fontWeight: FontWeight.w700, color: c.onSurface),
                   ),
-                  Text(unit.titleAr, style: TextStyle(color: c.onSurface, fontSize: 13)),
+                  Text(unit.titleAr, style: TextStyle(color: c.onSurface, fontSize: GlowType.secondary)),
                   const SizedBox(height: 4),
                   Text(
                     unit.summaryAr,
-                    style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.5),
+                    style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.5),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -157,7 +158,7 @@ class _AcademyScreenState extends State<AcademyScreen> {
                         ? '${context.tr(status)} · $missed ${context.tr('acToReview')}'
                         : context.tr(status),
                     key: Key('ac-status-${unit.id}'),
-                    style: TextStyle(color: c.onSurface, fontSize: 12),
+                    style: TextStyle(color: c.onSurface, fontSize: GlowType.caption),
                   ),
                 ],
               ),

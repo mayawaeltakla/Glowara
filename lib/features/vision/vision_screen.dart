@@ -1,6 +1,7 @@
 /// لوحة الرؤية: شبكة بطاقات (كلمة أو جملة مع صورة اختيارية) وشاشة تحرير البطاقة.
 library glowara.feature.vision;
 
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:flutter/material.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/vision_models.dart';
@@ -86,7 +87,7 @@ class _VisionScreenState extends State<VisionScreen> {
           : ListView(
               children: <Widget>[
                 if (_loading) const LinearProgressIndicator(minHeight: 2),
-                Text(context.tr('vbNote'), key: const Key('vb-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12, height: 1.6)),
+                Text(context.tr('vbNote'), key: const Key('vb-note'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption, height: 1.6)),
                 const SizedBox(height: 12),
                 if (!_loading && _items.isEmpty) Text(context.tr('vbEmpty'), key: const Key('vb-empty'), style: TextStyle(color: c.onSurfaceVariant, height: 1.7)),
                 LayoutBuilder(
@@ -239,7 +240,7 @@ class _VisionItemScreenState extends State<VisionItemScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                if (_item != null) PhotoSlot(ownerKind: 'vision', ownerId: _item!.id) else Text(context.tr('vbPhotoAfterSave'), key: const Key('vb-photo-hint'), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+                if (_item != null) PhotoSlot(ownerKind: 'vision', ownerId: _item!.id) else Text(context.tr('vbPhotoAfterSave'), key: const Key('vb-photo-hint'), style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.caption)),
                 const SizedBox(height: 12),
                 FilledButton(key: const Key('vb-save'), onPressed: _save, child: Text(context.tr('save'))),
                 if (_item != null) TextButton(key: const Key('vb-delete'), onPressed: _delete, child: Text(context.tr('vbDelete'))),
