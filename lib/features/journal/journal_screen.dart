@@ -359,7 +359,7 @@ class _JournalScreenState extends State<JournalScreen> with WidgetsBindingObserv
                 Text(
                   context.tr('journalPrivateHint'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant, height: 1.5),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant, height: 1.5),
                 ),
               ],
             ),
@@ -391,7 +391,7 @@ class _JournalScreenState extends State<JournalScreen> with WidgetsBindingObserv
                   Expanded(
                     child: Text(
                       context.tr('privateNote'),
-                      style: TextStyle(fontSize: 11.5, color: c.onSurfaceVariant),
+                      style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant),
                     ),
                   ),
                 ],
@@ -526,7 +526,7 @@ class _JournalScreenState extends State<JournalScreen> with WidgetsBindingObserv
                         ),
                         Text(
                           formatShortDate(date, locale),
-                          style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                          style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                         ),
                         if (mood.note != null && mood.note!.isNotEmpty)
                           Text(
@@ -597,7 +597,7 @@ class _JournalScreenState extends State<JournalScreen> with WidgetsBindingObserv
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: c.onSurface,
-                            fontSize: 14.5,
+                            fontSize: GlowType.groupTitle,
                           ),
                         ),
                       ),
@@ -609,7 +609,7 @@ class _JournalScreenState extends State<JournalScreen> with WidgetsBindingObserv
                   ),
                   Text(
                     formatShortDate(entry.updatedAt ?? entry.createdAt, locale),
-                    style: TextStyle(fontSize: 10.5, color: c.onSurfaceVariant),
+                    style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                   ),
                   if (entry.content.isNotEmpty) ...<Widget>[
                     const SizedBox(height: 6),
@@ -617,7 +617,7 @@ class _JournalScreenState extends State<JournalScreen> with WidgetsBindingObserv
                       entry.content,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12.5, color: c.onSurfaceVariant, height: 1.5),
+                      style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant, height: 1.5),
                     ),
                   ],
                 ],
@@ -662,7 +662,7 @@ class _MoodChip extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: GlowType.caption,
                 fontWeight: FontWeight.w600,
                 color: selected ? c.primary : c.onSurfaceVariant,
               ),

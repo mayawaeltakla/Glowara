@@ -159,7 +159,7 @@ class DayCell extends StatelessWidget {
                   Text(
                     '${day.day}',
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: GlowType.rowTitle,
                       fontWeight: selected || isToday ? FontWeight.w700 : FontWeight.w500,
                       color: textColor,
                     ),
@@ -175,7 +175,7 @@ class DayCell extends StatelessWidget {
                           Text(
                             '+',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: GlowType.micro,
                               height: 1,
                               fontWeight: FontWeight.w700,
                               color: c.onSurfaceVariant,

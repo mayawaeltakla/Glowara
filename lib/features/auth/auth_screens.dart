@@ -132,7 +132,7 @@ class WelcomeScreen extends StatelessWidget {
                 Text(
                   context.tr('accountLocalNote'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11.5, color: c.onSurfaceVariant, height: 1.5),
+                  style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant, height: 1.5),
                 ),
                 const SizedBox(height: 8),
                 TextButton(
@@ -293,7 +293,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     context.tr('accountLocalNote'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 11, color: c.onSurfaceVariant, height: 1.5),
+                    style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant, height: 1.5),
                   ),
                 ],
               ),

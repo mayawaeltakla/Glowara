@@ -601,7 +601,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 _mood == null
                                     ? context.tr('moodPromptSub')
                                     : '${context.tr('moodToday')}: ${_moodLabel(context, _mood!.value)}',
-                                style: TextStyle(fontSize: 12.5, color: c.onSurfaceVariant),
+                                style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant),
                               ),
                             ],
                           ),
@@ -1047,7 +1047,7 @@ class _DayGlowCard extends StatelessWidget {
                                               row.label,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(color: soft, fontSize: 12.5),
+                                              style: TextStyle(color: soft, fontSize: GlowType.secondary),
                                             ),
                                           ),
                                           Text(
@@ -1055,7 +1055,7 @@ class _DayGlowCard extends StatelessWidget {
                                             style: const TextStyle(
                                               color: Colors.white,
                                               fontWeight: FontWeight.w700,
-                                              fontSize: 12.5,
+                                              fontSize: GlowType.secondary,
                                             ),
                                           ),
                                         ],
@@ -1110,7 +1110,7 @@ class _DayGlowCard extends StatelessWidget {
                                     ),
                                     Text(
                                       balanceLabel,
-                                      style: TextStyle(color: soft, fontSize: 11),
+                                      style: TextStyle(color: soft, fontSize: GlowType.micro),
                                     ),
                                   ],
                                 ),
@@ -1235,7 +1235,7 @@ class _WaterCard extends StatelessWidget {
                     ),
                     Text(
                       amountLabel,
-                      style: TextStyle(fontSize: 12.5, color: c.onSurfaceVariant),
+                      style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -1307,7 +1307,7 @@ class _CornerTile extends StatelessWidget {
             title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: c.onSurface),
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: GlowType.groupTitle, color: c.onSurface),
           ),
           if (sub != null && sub.isNotEmpty) ...<Widget>[
             const SizedBox(height: 3),

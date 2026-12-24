@@ -474,7 +474,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                 child: Text(
                   context.tr('accountLocalNote'),
-                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant, height: 1.5),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant, height: 1.5),
                 ),
               ),
               ListTile(
@@ -573,7 +573,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: Text(context.tr('waterReminder')),
                 subtitle: Text(
                   context.tr('waterReminderSub'),
-                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                 ),
               ),
               SwitchListTile(
@@ -582,7 +582,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: Text(context.tr('remPrayer')),
                 subtitle: Text(
                   context.tr('remPrayerSub'),
-                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                 ),
               ),
               _ReminderHourRow(
@@ -652,7 +652,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                 child: Text(
                   context.tr('reminderNote'),
-                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant, height: 1.5),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant, height: 1.5),
                 ),
               ),
             ],
@@ -677,7 +677,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: Text(state.pinSet ? context.tr('pinStatusOn') : context.tr('pinStatusOff')),
                 subtitle: Text(
                   context.tr('journalPrivateHint'),
-                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                 ),
                 trailing: TextButton(
                   onPressed: _setPinFlow,
@@ -692,7 +692,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: Text(context.tr('alSwitch')),
                 subtitle: Text(
                   context.tr('alHint'),
-                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant, height: 1.5),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant, height: 1.5),
                 ),
               ),
               if (state.pinSet)
@@ -714,7 +714,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: Text(context.tr('exportFile')),
                 subtitle: Text(
                   context.tr('exportFileHint'),
-                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                 ),
                 onTap: _exportFile,
               ),
@@ -724,7 +724,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: Text(context.tr('bcExport')),
                 subtitle: Text(
                   context.tr('bcExportHint'),
-                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                 ),
                 onTap: _exportEncrypted,
               ),
@@ -733,7 +733,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: Text(context.tr('exportData')),
                 subtitle: Text(
                   context.tr('exportHint'),
-                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                 ),
                 onTap: _exportData,
               ),
@@ -757,7 +757,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Text(
                   '${context.tr('syncNote')}\n${context.tr('notificationsNote')}',
-                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant, height: 1.6),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant, height: 1.6),
                 ),
               ),
             ],
@@ -774,7 +774,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 subtitle: Text(
                   context.tr('deleteAccountSub'),
-                  style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                 ),
                 onTap: _deleteAccount,
               ),
@@ -793,7 +793,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Text(
                   context.tr('madeWith'),
-                  style: TextStyle(fontSize: 11.5, color: c.onSurfaceVariant, height: 1.5),
+                  style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant, height: 1.5),
                 ),
               ),
             ],
@@ -989,7 +989,7 @@ class _UsageSectionState extends State<_UsageSection> {
             key: const Key('usage-switch'),
             value: _on,
             title: Text(context.tr('ucSettingsTitle')),
-            subtitle: Text(context.tr('ucSettingsSub'), style: const TextStyle(fontSize: 11)),
+            subtitle: Text(context.tr('ucSettingsSub'), style: const TextStyle(fontSize: GlowType.micro)),
             onChanged: (v) async {
               setState(() => _on = v);
               await _counter.setConsent(v);
@@ -1037,7 +1037,7 @@ class _WidgetSectionState extends State<_WidgetSection> {
             key: const Key('widget-switch'),
             value: _on,
             title: Text(context.tr('wgTitle')),
-            subtitle: Text(context.tr('wgSub'), style: const TextStyle(fontSize: 11)),
+            subtitle: Text(context.tr('wgSub'), style: const TextStyle(fontSize: GlowType.micro)),
             onChanged: (v) async {
               final state = AppState.of(context);
               setState(() => _on = v);

@@ -8,6 +8,7 @@ import 'package:glowara/core/models/app_models.dart';
 import 'package:glowara/core/models/feature_models.dart';
 import 'package:glowara/core/state/app_state.dart';
 import 'package:glowara/core/theme/app_theme.dart';
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:glowara/core/widgets/glow_widgets.dart';
 
 class CareScreen extends StatefulWidget {
@@ -152,7 +153,7 @@ class _CareScreenState extends State<CareScreen> {
                         const SizedBox(height: 8),
                         Text(
                           context.tr('careSub'),
-                          style: TextStyle(fontSize: 11.5, color: c.onSurfaceVariant, height: 1.5),
+                          style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant, height: 1.5),
                         ),
                       ],
                     ),
@@ -205,7 +206,7 @@ class _CareScreenState extends State<CareScreen> {
                   const SizedBox(height: 12),
                   Text(
                     l10n.notMedicalAdvice,
-                    style: TextStyle(fontSize: 11, color: c.onSurfaceVariant, height: 1.5),
+                    style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant, height: 1.5),
                   ),
                 ],
               ),
@@ -253,7 +254,7 @@ class _RoutineSection extends StatelessWidget {
           GlowCard(
             child: Text(
               context.tr('noStepsSub'),
-              style: TextStyle(fontSize: 12.5, color: c.onSurfaceVariant),
+              style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant),
             ),
           )
         else
@@ -279,7 +280,7 @@ class _RoutineSection extends StatelessWidget {
                   step.category == 'personal'
                       ? context.tr('personalCare')
                       : context.tr('skinCare'),
-                  style: TextStyle(fontSize: 10.5, color: c.onSurfaceVariant),
+                  style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                 ),
                 trailing: PopupMenuButton<String>(
                   onSelected: (value) {

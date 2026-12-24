@@ -135,7 +135,7 @@ class _QuizScreenState extends State<QuizScreen> {
         const SizedBox(height: 18),
         Text(
           context.tr('chooseAnswer'),
-          style: TextStyle(color: c.onSurfaceVariant, fontSize: 12.5),
+          style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary),
         ),
         const SizedBox(height: 6),
         Text(
@@ -198,7 +198,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 ? context.tr('correctAnswer')
                 : '${context.tr('correctIs')}: ${item.options[item.correctIndex]}',
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: GlowType.secondary,
               fontWeight: FontWeight.w600,
               color: _selected == item.correctIndex ? c.success : c.danger,
             ),
@@ -260,7 +260,7 @@ class _QuizScreenState extends State<QuizScreen> {
               const SizedBox(height: 6),
               Text(
                 '${context.tr('reviewWrong')}: ${_wrongCardIds.length}',
-                style: TextStyle(color: c.warning, fontSize: 12.5),
+                style: TextStyle(color: c.warning, fontSize: GlowType.secondary),
               ),
             ],
             const SizedBox(height: 20),

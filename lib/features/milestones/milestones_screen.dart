@@ -148,7 +148,7 @@ class _MilestonesScreenState extends State<MilestonesScreen> {
                     child: Text(
                       context.tr('msEmpty'),
                       key: const Key('ms-empty'),
-                      style: TextStyle(color: c.onSurface, fontSize: 14, height: 1.6),
+                      style: TextStyle(color: c.onSurface, fontSize: GlowType.groupTitle, height: 1.6),
                     ),
                   ),
                 if (earned.isNotEmpty) ...<Widget>[
@@ -200,7 +200,7 @@ class _MilestonesScreenState extends State<MilestonesScreen> {
                           ),
                           child: Text(
                             context.tr('msNew'),
-                            style: TextStyle(fontSize: 11, color: c.onSurface),
+                            style: TextStyle(fontSize: GlowType.micro, color: c.onSurface),
                           ),
                         ),
                       ],
@@ -214,7 +214,7 @@ class _MilestonesScreenState extends State<MilestonesScreen> {
                   const SizedBox(height: 4),
                   Text(
                     '${context.tr('msRecordedOn')} $date',
-                    style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                    style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                   ),
                 ],
               ),

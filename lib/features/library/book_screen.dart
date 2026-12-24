@@ -7,6 +7,7 @@ import 'package:glowara/core/localization/app_localizations.dart';
 import 'package:glowara/core/models/library_models.dart';
 import 'package:glowara/core/repositories/library_repository.dart';
 import 'package:glowara/core/state/app_state.dart';
+import 'package:glowara/core/theme/glow_domains.dart';
 import 'package:glowara/core/widgets/glow_widgets.dart';
 import 'package:glowara/features/library/library_screen.dart';
 
@@ -294,7 +295,7 @@ class _BookScreenState extends State<BookScreen> {
                                   children: <Widget>[
                                     Text(
                                       context.tr(_kindKey(n.kind)) + (n.page == null ? '' : ' · ${n.page}'),
-                                      style: TextStyle(fontSize: 11, color: c.primary),
+                                      style: TextStyle(fontSize: GlowType.micro, color: c.primary),
                                     ),
                                     Text(n.text),
                                   ],

@@ -402,7 +402,7 @@ class GlowChoiceChip extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: GlowType.secondary,
                 fontWeight: FontWeight.w600,
                 color: selected ? c.onPrimary : c.onSurface,
               ),

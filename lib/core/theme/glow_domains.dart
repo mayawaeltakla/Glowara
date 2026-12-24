@@ -22,6 +22,9 @@ class GlowSpace {
 class GlowType {
   GlowType._();
 
+  /// نص مصغّر جداً (تلميحات، أرقام صغيرة).
+  static const double micro = 11;
+
   /// تسمية صغيرة (تبويب سفلي، شارات).
   static const double caption = 12;
 

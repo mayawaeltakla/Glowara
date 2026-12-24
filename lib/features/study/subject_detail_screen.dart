@@ -453,7 +453,7 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
         children: <Widget>[
           Text(
             context.tr('totalStudyMinutes'),
-            style: TextStyle(fontSize: 12.5, color: c.onSurfaceVariant),
+            style: TextStyle(fontSize: GlowType.secondary, color: c.onSurfaceVariant),
           ),
           const Spacer(),
           Text(
@@ -501,14 +501,14 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
                       ),
                       Text(
                         '${formatShortDate(session.startedAt, locale)} • ${formatTime(session.startedAt, locale)}',
-                        style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                        style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                       ),
                       if (session.notes != null && session.notes!.isNotEmpty)
                         Text(
                           session.notes!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                          style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                         ),
                     ],
                   ),

@@ -333,7 +333,7 @@ class _HealthScreenState extends State<HealthScreen> {
                                             ),
                                             Text(
                                               '/ $goal ${context.tr('mlShort')}',
-                                              style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                                              style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                                             ),
                                           ],
                                         ),
@@ -375,7 +375,7 @@ class _HealthScreenState extends State<HealthScreen> {
                                     children: <Widget>[
                                       Text(
                                         '${context.tr('cupSize')}: ${state.cupSizeMl} ${context.tr('mlShort')}',
-                                        style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                                        style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                                       ),
                                       TextButton(
                                         onPressed: _editCupSize,
@@ -403,14 +403,14 @@ class _HealthScreenState extends State<HealthScreen> {
                                 ),
                                 subtitle: Text(
                                   context.tr('waterReminderSub'),
-                                  style: TextStyle(fontSize: 11.5, color: c.onSurfaceVariant, height: 1.4),
+                                  style: TextStyle(fontSize: GlowType.caption, color: c.onSurfaceVariant, height: 1.4),
                                 ),
                               ),
                             ),
                             const SizedBox(height: 10),
                             Text(
                               context.tr('flexibleHealthNote'),
-                              style: TextStyle(fontSize: 11, color: c.onSurfaceVariant, height: 1.5),
+                              style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant, height: 1.5),
                             ),
                           ],
                         ),
@@ -474,7 +474,7 @@ class _HealthScreenState extends State<HealthScreen> {
                                             ),
                                             Text(
                                               formatTime(meal.dateTime, locale),
-                                              style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                                              style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant),
                                             ),
                                             if (meal.note != null && meal.note!.isNotEmpty)
                                               Text(
@@ -488,7 +488,7 @@ class _HealthScreenState extends State<HealthScreen> {
                                                     .map((g) => context.tr(kFoodGroupLabelKeys[g]!))
                                                     .join(' · '),
                                                 key: Key('meal-groups-${meal.id}'),
-                                                style: TextStyle(fontSize: 11, color: c.primary),
+                                                style: TextStyle(fontSize: GlowType.micro, color: c.primary),
                                               ),
                                           ],
                                         ),
@@ -508,7 +508,7 @@ class _HealthScreenState extends State<HealthScreen> {
                             const SizedBox(height: 12),
                             Text(
                               context.tr('flexibleHealthNote'),
-                              style: TextStyle(fontSize: 11, color: c.onSurfaceVariant, height: 1.5),
+                              style: TextStyle(fontSize: GlowType.micro, color: c.onSurfaceVariant, height: 1.5),
                             ),
                           ],
                         ),

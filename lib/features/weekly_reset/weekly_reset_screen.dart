@@ -349,12 +349,12 @@ class _WeeklyResetScreenState extends State<WeeklyResetScreen> {
             for (final line in lines)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
-                child: Text(line, style: TextStyle(color: c.onSurface, fontSize: 14)),
+                child: Text(line, style: TextStyle(color: c.onSurface, fontSize: GlowType.groupTitle)),
               ),
             if (worship)
               Text(
                 context.tr('wkWorshipPresence'),
-                style: TextStyle(color: c.onSurface, fontSize: 14),
+                style: TextStyle(color: c.onSurface, fontSize: GlowType.groupTitle),
               ),
           ],
         ],
