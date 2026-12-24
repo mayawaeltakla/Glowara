@@ -5,6 +5,8 @@ library glowara.localization.extra;
 const Map<String, Map<String, String>> extraStrings = <String, Map<String, String>>{
   'ar': <String, String>{
     // مجالات التطبيق والتنقل
+    'rvTitle': 'مراجعاتي',
+    'rvSubtitle': 'وقفة على أسبوعك وشهرك وسنتك',
     'nxTitle': 'التالي لك',
     'nxToday': 'اليوم',
     'nxTomorrow': 'غدًا',
@@ -1177,6 +1179,8 @@ const Map<String, Map<String, String>> extraStrings = <String, Map<String, Strin
   },
   'en': <String, String>{
     // App domains and navigation
+    'rvTitle': 'My reviews',
+    'rvSubtitle': 'Look back on your week, month and year',
     'nxTitle': 'Next for you',
     'nxToday': 'Today',
     'nxTomorrow': 'Tomorrow',
