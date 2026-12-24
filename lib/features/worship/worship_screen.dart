@@ -252,7 +252,7 @@ class _WorshipScreenState extends State<WorshipScreen> {
                         onChanged: (_) => _togglePrayer(item),
                       ),
                       onTap: () => _togglePrayer(item),
-                    )),
+                    ),
                     ),
                   );
                 }),
@@ -332,7 +332,7 @@ class _WorshipScreenState extends State<WorshipScreen> {
                         await context.push(item.reference == 'morning' ? '/adhkar/morning' : '/adhkar/evening');
                         if (mounted) _load();
                       },
-                    )),
+                    ),
                     ),
                   );
                 }),
@@ -356,7 +356,7 @@ class _WorshipScreenState extends State<WorshipScreen> {
                       ),
                       trailing: Icon(Icons.chevron_right, color: c.onSurfaceVariant),
                       onTap: () => _openCounter(item),
-                    )),
+                    ),
                     ),
                   );
                 }),
