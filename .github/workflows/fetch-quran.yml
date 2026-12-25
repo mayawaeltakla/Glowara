@@ -1,0 +1,25 @@
+name: Fetch Quran text (one-off data job)
+
+# يعمل مرة عند دفع الفرع data/quran-fetch فقط. يجلب النص حرفيًا ويتحقق منه ثم يحفظه في الفرع نفسه.
+# لا أسرار هنا. هذا الملف لا يُدمج في main.
+on:
+  push:
+    branches: [data/quran-fetch]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify
+        run: python3 tool/fetch_quran.py
+      - name: Commit the data file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/quran/quran_uthmani.json
+          git commit -m "Add bundled Quran text fetched verbatim from api.alquran.cloud"
+          git push
