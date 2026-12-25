@@ -45,7 +45,7 @@ class AppState extends ChangeNotifier {
     required this.progress,
     QuranService? quran,
     this.scheduler,
-  }) : quran = quran ?? RemoteQuranService();
+  }) : quran = quran ?? BundledQuranService();
 
   final LocalDatabase db;
   final QuranService quran;

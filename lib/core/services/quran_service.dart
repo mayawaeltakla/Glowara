@@ -1,16 +1,18 @@
-/// خدمة جلب نص القرآن الكريم من الشبكة.
+/// خدمة نص القرآن الكريم.
 ///
-/// المصدر: https://api.alquran.cloud (نص عثماني مع التشكيل، ويجب مراجعة النص
-/// قبل أي إصدار عام). لا تجلب هذه الخدمة أذكارًا أو أدعية: مصدرها غير مربوط بعد.
+/// الأصل الآن نسخة **مدمجة في التطبيق** تعمل دون إنترنت ودون أي اتصال ([BundledQuranService]).
+/// النص جُلب حرفيًا مرة واحدة من https://api.alquran.cloud (edition: quran-uthmani) بالسكربت
+/// `tool/fetch_quran.py` وتحقّق من عدّ الآيات، ومحميّ باختبار بصمة (`quran_bundled_test.dart`)
+/// فلا يتغير حرف منه دون أن يفشل الاختبار. لا تعدّلي الملف `assets/quran/quran_uthmani.json` يدويًا.
+/// لا تجلب هذه الخدمة أذكارًا أو أدعية: مصدرها غير مربوط بعد.
 ///
-/// تُحقن الخدمة من `AppState` (يمكن استبدالها بنسخة وهمية في الاختبارات أو
-/// بنسخة مدمجة دون إنترنت لاحقًا). في وضع عدم الاتصال تعتمد الواجهة على
-/// النسخة المخزّنة محليًا ولا تُجري أي اتصال.
+/// تُحقن الخدمة من `AppState` (يمكن استبدالها بنسخة وهمية في الاختبارات).
 library glowara.services.quran;
 
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 
 /// سبب فشل جلب النص.
@@ -60,8 +62,55 @@ abstract class QuranService {
   void close();
 }
 
-/// تنفيذ بعيد يجلب من api.alquran.cloud مع مهلة وإعادة محاولة عند الأعطال
-/// المؤقتة (انقطاع الشبكة، المهلة، أخطاء 5xx وحد المعدّل 429).
+/// النسخة المدمجة: تقرأ الملف المرفق مع التطبيق مرة واحدة عند أول طلب ثم تخدم كل السور منه.
+/// لا شبكة ولا تخزين مؤقت. الشكل المُرجَع مطابق لشكل استجابة الـAPI (`Surah.fromApi`).
+class BundledQuranService implements QuranService {
+  BundledQuranService({Future<String> Function()? loader})
+      : _loader = loader ?? (() => rootBundle.loadString(assetPath));
+
+  static const String assetPath = 'assets/quran/quran_uthmani.json';
+
+  final Future<String> Function() _loader;
+  Future<Map<int, Map<String, dynamic>>?>? _surahs;
+
+  Future<Map<int, Map<String, dynamic>>?> _load() {
+    return _surahs ??= () async {
+      try {
+        final decoded = jsonDecode(await _loader());
+        if (decoded is! Map || decoded['surahs'] is! List) return null;
+        final out = <int, Map<String, dynamic>>{};
+        for (final s in decoded['surahs'] as List<dynamic>) {
+          if (s is! Map) return null;
+          final n = (s['number'] as num?)?.toInt();
+          if (n == null) return null;
+          out[n] = Map<String, dynamic>.from(s);
+        }
+        return out.length == 114 ? out : null;
+      } on Object {
+        return null;
+      }
+    }();
+  }
+
+  @override
+  Future<QuranResult> getSurah(int number) async {
+    if (number < 1 || number > 114) {
+      return const QuranResult.failure(QuranErrorType.invalidRequest, 'surah must be between 1 and 114');
+    }
+    final all = await _load();
+    final surah = all?[number];
+    if (surah == null) {
+      return const QuranResult.failure(QuranErrorType.invalidResponse, 'bundled Quran data is unavailable');
+    }
+    return QuranResult.success(surah);
+  }
+
+  @override
+  void close() {}
+}
+
+/// تنفيذ بعيد يجلب من api.alquran.cloud (غير مستخدم في التطبيق بعد الآن؛ يبقى للاختبارات)
+/// مع مهلة وإعادة محاولة عند الأعطال المؤقتة (انقطاع الشبكة، المهلة، أخطاء 5xx وحد المعدّل 429).
 class RemoteQuranService implements QuranService {
   RemoteQuranService({
     http.Client? client,
