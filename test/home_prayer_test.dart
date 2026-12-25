@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
+import 'package:glowara/core/db/local_database.dart';
 import 'package:glowara/core/models/home_layout.dart';
 import 'package:glowara/core/models/home_prayer.dart';
 import 'package:glowara/core/repositories/auth_repository.dart';
@@ -111,6 +112,10 @@ void main() {
     expect(parsePrayerLoc('95,10'), isNull);
     expect(parsePrayerLoc('10,200'), isNull);
     expect(parsePrayerLoc(encodePrayerLoc(33.51, 36.28))?.lat, 33.51);
+  });
+
+  test('the saved approximate location never enters an export file', () {
+    expect(LocalDatabase.isExportableSetting(kPrayerLocKey), isFalse);
   });
 
   test('roundCoord keeps about a kilometre of precision', () {
