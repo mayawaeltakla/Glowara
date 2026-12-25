@@ -15,6 +15,8 @@ String homeSectionLabelKey(String id) {
       return 'dayGlow';
     case 'next':
       return 'nxTitle';
+    case 'prayer':
+      return 'prHomeTitle';
     case 'moment':
       return 'hcMoment';
     case 'water':

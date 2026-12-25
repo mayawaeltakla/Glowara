@@ -17,7 +17,7 @@ void main() {
 
     test('unknown ids are dropped, duplicates removed, missing sections appended visible', () {
       final l = HomeLayout.parse('{"order":["worship","zzz","worship","tasks"],"hidden":["tasks","nope"]}');
-      expect(l.order.take(2), <String>['worship', 'tasks']);
+      expect(l.order.take(3), <String>['prayer', 'worship', 'tasks']);
       expect(l.order.toSet(), kHomeSections.toSet());
       expect(l.order.length, kHomeSections.length);
       expect(l.hidden, <String>{'tasks'});
@@ -28,7 +28,7 @@ void main() {
     test('move and toggle, with bounds', () {
       var l = HomeLayout.defaults.move('tasks', -1);
       expect(l.order.indexOf('tasks'), kHomeSections.indexOf('tasks') - 1);
-      expect(HomeLayout.defaults.move('dayGlow', -1).order, kHomeSections);
+      expect(HomeLayout.defaults.move('prayer', -1).order, kHomeSections);
       expect(HomeLayout.defaults.move('worship', 1).order, kHomeSections);
       expect(HomeLayout.defaults.move('unknown', 1).order, kHomeSections);
       l = l.toggle('mood');

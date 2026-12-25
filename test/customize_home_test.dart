@@ -136,8 +136,9 @@ void main() {
     var raw = await tester.runAsync<String?>(() => state.settings.get<String>(homeLayoutKey(state.userId)));
     var saved = HomeLayout.parse(raw);
     expect(saved.hidden, <String>{'worship'});
-    expect(saved.order.first, 'next');
-    expect(saved.order[1], 'dayGlow');
+    expect(saved.order.first, 'prayer');
+    expect(saved.order[1], 'next');
+    expect(saved.order[2], 'dayGlow');
 
     await _tap(tester, find.byKey(const Key('hc-reset')));
     raw = await tester.runAsync<String?>(() => state.settings.get<String>(homeLayoutKey(state.userId)));

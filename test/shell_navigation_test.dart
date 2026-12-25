@@ -15,6 +15,7 @@ import 'package:glowara/core/repositories/settings_repository.dart';
 import 'package:glowara/core/repositories/study_repository.dart';
 import 'package:glowara/core/repositories/task_repository.dart';
 import 'package:glowara/core/repositories/worship_repository.dart';
+import 'package:glowara/features/worship/prayer_times_screen.dart';
 import 'package:glowara/core/security/privacy_service.dart';
 import 'package:glowara/core/state/app_state.dart';
 import 'package:glowara/core/theme/app_theme.dart';
@@ -199,6 +200,17 @@ void main() {
     await _settle(tester);
     expect(find.byKey(const Key('glow-drawer')), findsNothing);
     expect(find.byType(ExploreScreen), findsOneWidget);
+  });
+
+  testWidgets('prayer times are a fixed top entry in the menu', (tester) async {
+    await _pumpApp(tester, state);
+    await tester.tap(find.byKey(const Key('shell-menu')));
+    await _settle(tester);
+    expect(find.byKey(const Key('drawer-prayer')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('drawer-prayer')));
+    await _settle(tester);
+    expect(find.byKey(const Key('glow-drawer')), findsNothing);
+    expect(find.byType(PrayerTimesScreen), findsOneWidget);
   });
 
   testWidgets('menu pushes the page aside instead of covering it; tapping the page closes it', (tester) async {

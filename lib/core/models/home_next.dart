@@ -1,6 +1,6 @@
 /// «التالي لك» في الرئيسية: ما ينتظر المستخدمة قريبًا من خطة حياتها.
 ///
-/// المصادر الوحيدة: المواعيد والبرامج الجارية والتحدّيات، والصلاة القادمة إن فعّلتها المستخدمة. لا تُقرأ هنا أي بيانات خاصة (الدورة،
+/// المصادر الوحيدة: المواعيد والبرامج الجارية والتحدّيات. لا تُقرأ هنا أي بيانات خاصة (الدورة،
 /// المزاج، المذكرات، العبادات). لا درجات ولا نسب ولا سلاسل: عنوان ووقت فقط.
 library glowara.models.home_next;
 
@@ -9,7 +9,7 @@ import 'package:glowara/core/models/challenge_models.dart';
 import 'package:glowara/core/models/program_models.dart';
 import 'package:glowara/core/utils/date_utils.dart';
 
-enum NextKind { appointment, program, challenge, prayer }
+enum NextKind { appointment, program, challenge }
 
 class NextItem {
   const NextItem({
@@ -43,7 +43,6 @@ List<NextItem> buildNextItems({
   required DateTime now,
   List<ProgramRun> programs = const <ProgramRun>[],
   String? Function(String programId)? programTitle,
-  NextItem? prayer,
   int max = kNextMax,
 }) {
   final horizon = now.add(const Duration(days: kNextAppointmentDays));
@@ -64,7 +63,6 @@ List<NextItem> buildNextItems({
     ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
 
   final items = <NextItem>[
-    if (prayer != null) prayer,
     for (final a in upcoming.take(2))
       NextItem(kind: NextKind.appointment, title: a.title, route: '/appointments', when: a.when),
     for (final r in runs)
