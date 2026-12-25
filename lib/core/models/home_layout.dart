@@ -6,6 +6,7 @@ import 'dart:convert';
 
 /// أقسام الرئيسية القابلة للترتيب والإخفاء، بترتيبها الافتراضي.
 const List<String> kHomeSections = <String>[
+  'prayer',
   'dayGlow',
   'next',
   'moment',
@@ -34,7 +35,7 @@ class HomeLayout {
       hidden.isEmpty && order.length == kHomeSections.length && List<String>.generate(order.length, (i) => order[i]).join(',') == kHomeSections.join(',');
 
   /// يقرأ التخزين بتسامح: أي خلل يعيد الافتراضي، وأقسام مجهولة تُهمل، وأقسام
-  /// جديدة غير مذكورة تُضاف ظاهرة في آخر القائمة.
+  /// جديدة غير مذكورة تُضاف ظاهرة في آخر القائمة (والصلاة في أولها).
   static HomeLayout parse(Object? raw) {
     if (raw is! String || raw.isEmpty) return defaults;
     try {
@@ -48,7 +49,13 @@ class HomeLayout {
         }
       }
       for (final id in kHomeSections) {
-        if (!order.contains(id)) order.add(id);
+        if (order.contains(id)) continue;
+        // الصلاة أهم ما في الرئيسية: تُوضع أولًا عند من حفظت ترتيبًا قديمًا.
+        if (id == 'prayer') {
+          order.insert(0, id);
+        } else {
+          order.add(id);
+        }
       }
       final hidden = <String>{};
       final h = j['hidden'];

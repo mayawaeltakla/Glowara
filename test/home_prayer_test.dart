@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glowara/core/localization/app_localizations.dart';
-import 'package:glowara/core/models/home_next.dart';
+import 'package:glowara/core/models/home_layout.dart';
 import 'package:glowara/core/models/home_prayer.dart';
 import 'package:glowara/core/repositories/auth_repository.dart';
 import 'package:glowara/core/repositories/care_repository.dart';
@@ -118,27 +118,40 @@ void main() {
     expect(roundCoord(-6.84161), -6.84);
   });
 
-  test('nextPrayerAt returns a future prayer that is never sunrise', () {
+  test('resolveHomePrayer uses the saved city without any permission, else the default', () {
     final now = DateTime.now();
-    final np = nextPrayerAt(lat: 33.51, lon: 36.28, method: 'egyptian', hanafi: false, now: now);
-    expect(np.time.isAfter(now), isTrue);
-    expect(np.id, isNot('sunrise'));
-    expect(<String>['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'], contains(np.id));
+    final aleppo = resolveHomePrayer(loc: null, cityId: 'aleppo', method: null, hanafi: false, now: now);
+    expect(aleppo.gps, isFalse);
+    expect(aleppo.cityAr, 'حلب');
+    expect(aleppo.time.isAfter(now), isTrue);
+    expect(<String>['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'], contains(aleppo.id));
+
+    final unknown = resolveHomePrayer(loc: null, cityId: 'nowhere', method: 'bogus', hanafi: false, now: now);
+    expect(unknown.cityAr, 'دمشق');
+
+    final gps = resolveHomePrayer(loc: (lat: 33.51, lon: 36.28), cityId: 'aleppo', method: null, hanafi: true, now: now);
+    expect(gps.gps, isTrue);
+    expect(gps.cityAr, isEmpty);
   });
 
-  test('buildNextItems puts the prayer first and still respects the max', () {
-    final now = DateTime(2036, 1, 1, 10);
-    final prayer = NextItem(kind: NextKind.prayer, title: 'dhuhr', route: '/worship', when: now.add(const Duration(hours: 2)));
-    final items = buildNextItems(appointments: const [], challenges: const [], now: now, prayer: prayer);
-    expect(items.single.kind, NextKind.prayer);
+  test('a saved layout from before the prayer section gets it first', () {
+    final l = HomeLayout.parse('{"order":["mood","dayGlow"],"hidden":[]}');
+    expect(l.order.first, 'prayer');
+    expect(l.order.toSet(), kHomeSections.toSet());
   });
 
-  testWidgets('the offer is shown; allowing stores the rounded place and shows the prayer', (tester) async {
+  testWidgets('the prayer card is always on Home, from the saved city, with no permission asked', (tester) async {
+    final locator = _FakeLocator(const LocationOutcome(LocationStatus.ok, lat: 1, lon: 1));
+    await _pump(tester, state, locator);
+    expect(find.byKey(const Key('home-prayer-card')), findsOneWidget);
+    expect(find.textContaining('حسب: دمشق'), findsOneWidget);
+    expect(find.byKey(const Key('home-prayer-allow')), findsOneWidget);
+    expect(locator.calls, 0, reason: 'location must not be read before the tap');
+  });
+
+  testWidgets('allowing stores the rounded place and the card says it follows the location', (tester) async {
     final locator = _FakeLocator(const LocationOutcome(LocationStatus.ok, lat: 33.51, lon: 36.28));
     await _pump(tester, state, locator);
-    expect(find.byKey(const Key('home-prayer-offer')), findsOneWidget);
-    expect(locator.calls, 0, reason: 'location must not be read before the tap');
-
     await tester.ensureVisible(find.byKey(const Key('home-prayer-allow')));
     await tester.tap(find.byKey(const Key('home-prayer-allow')));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
@@ -146,14 +159,14 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(locator.calls, 1);
-    expect(find.byKey(const Key('home-next-prayer')), findsOneWidget);
-    expect(find.byKey(const Key('home-prayer-offer')), findsNothing);
+    expect(find.textContaining('حسب موقعك'), findsOneWidget);
+    expect(find.byKey(const Key('home-prayer-off')), findsOneWidget);
     final saved = await tester.runAsync(() => state.settings.get<String>(kPrayerLocKey));
     expect(saved, '33.51,36.28');
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a denied permission shows a message and stores nothing', (tester) async {
+  testWidgets('a denied permission keeps the city card and shows a message', (tester) async {
     final locator = _FakeLocator(const LocationOutcome(LocationStatus.denied));
     await _pump(tester, state, locator);
     await tester.ensureVisible(find.byKey(const Key('home-prayer-allow')));
@@ -161,32 +174,23 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('لم يُمنح إذن الموقع. تستطيعين المحاولة لاحقًا.'), findsOneWidget);
-    expect(find.byKey(const Key('home-next-prayer')), findsNothing);
+    expect(find.byKey(const Key('home-prayer-card')), findsOneWidget);
+    expect(find.textContaining('حسب: دمشق'), findsOneWidget);
     final saved = await tester.runAsync(() => state.settings.get<String>(kPrayerLocKey));
     expect(saved, isNull);
   });
 
-  testWidgets('"no, thanks" hides the offer and never reads the location', (tester) async {
-    final locator = _FakeLocator(const LocationOutcome(LocationStatus.ok, lat: 1, lon: 1));
-    await _pump(tester, state, locator);
-    await tester.ensureVisible(find.byKey(const Key('home-prayer-no')));
-    await tester.tap(find.byKey(const Key('home-prayer-no')));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const Key('home-prayer-offer')), findsNothing);
-    expect(locator.calls, 0);
-  });
-
-  testWidgets('turning it off deletes the stored place', (tester) async {
+  testWidgets('turning the location off deletes it and returns to the saved city', (tester) async {
     await tester.runAsync(() => state.settings.set(kPrayerLocKey, '33.51,36.28'));
     final locator = _FakeLocator(const LocationOutcome(LocationStatus.failed));
     await _pump(tester, state, locator);
-    expect(find.byKey(const Key('home-next-prayer')), findsOneWidget);
+    expect(find.textContaining('حسب موقعك'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const Key('home-prayer-off')));
     await tester.tap(find.byKey(const Key('home-prayer-off')));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byKey(const Key('home-next-prayer')), findsNothing);
+    expect(find.textContaining('حسب: دمشق'), findsOneWidget);
     final saved = await tester.runAsync(() => state.settings.get<String>(kPrayerLocKey));
     expect(saved, isNull);
   });

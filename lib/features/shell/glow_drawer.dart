@@ -67,7 +67,36 @@ class GlowDrawer extends StatelessWidget {
               ),
             ),
             SearchEntryBar(onOpen: () => openPath('/search')),
-            const SizedBox(height: GlowSpace.lg),
+            const SizedBox(height: GlowSpace.sm),
+            // الصلاة أهم ما في التطبيق: مدخل ثابت في أعلى القائمة.
+            InkWell(
+              key: const Key('drawer-prayer'),
+              borderRadius: BorderRadius.circular(GlowRadius.md),
+              onTap: () => openPath('/prayer-times'),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: GlowSpace.md),
+                  child: Row(
+                    children: <Widget>[
+                      Icon(Icons.mosque_outlined, size: 22, color: c.gold),
+                      const SizedBox(width: GlowSpace.md),
+                      Expanded(
+                        child: Text(
+                          context.tr('prDrawer'),
+                          style: TextStyle(
+                            fontSize: GlowType.rowTitle,
+                            fontWeight: FontWeight.w800,
+                            color: c.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: GlowSpace.sm),
             for (var i = 0; i < tabs.length; i++)
               _DrawerTab(
                 key: Key('drawer-tab-$i'),
