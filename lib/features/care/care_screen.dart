@@ -104,13 +104,13 @@ class _CareScreenState extends State<CareScreen> {
       backgroundColor: c.scaffold,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leadingWidth: ShellMenu.maybeOf(context) != null ? 64 : 0,
+        leadingWidth: ShellMenu.maybeOf(context) != null ? 64 : null,
         leading: ShellMenu.maybeOf(context) != null
             ? const Padding(
                 padding: EdgeInsetsDirectional.only(start: 16),
                 child: ShellMenuButton(),
               )
-            : null,
+            : const BackButton(),
         title: Text(l10n.selfCare),
         backgroundColor: c.scaffold,
         elevation: 0,

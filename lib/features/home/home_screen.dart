@@ -676,7 +676,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             icon: Icons.favorite_border,
                             tint: c.lilac,
                             title: l10n.selfCare,
-                            onTap: () => _open('/care'),
+                            onTap: () => _open('/care/self'),
                           ),
                         ),
                       ],

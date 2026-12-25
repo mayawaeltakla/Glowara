@@ -57,6 +57,6 @@ String layerRoute(CalendarLayer layer) => switch (layer) {
       CalendarLayer.study => '/study',
       CalendarLayer.habits => '/habits',
       CalendarLayer.worship => '/worship',
-      CalendarLayer.care => '/care',
+      CalendarLayer.care => '/care/self',
       CalendarLayer.nutrition => '/health',
     };
