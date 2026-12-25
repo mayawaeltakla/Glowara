@@ -18,6 +18,7 @@ import 'package:glowara/features/moment/moment_screen.dart';
 import 'package:glowara/features/auth/auth_screens.dart';
 import 'package:glowara/features/calendar/month_calendar_screen.dart';
 import 'package:glowara/features/calendar/tasks_screen.dart';
+import 'package:glowara/features/care/care_hub_screen.dart';
 import 'package:glowara/features/care/care_screen.dart';
 import 'package:glowara/features/corner/corner_entry_screen.dart';
 import 'package:glowara/features/corner/corner_screen.dart';
@@ -129,7 +130,7 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
           ),
         ]),
         StatefulShellBranch(routes: <RouteBase>[
-          GoRoute(path: '/care', builder: (context, state) => const _TabBack(child: CareScreen())),
+          GoRoute(path: '/care', builder: (context, state) => const _TabBack(child: CareHubScreen())),
         ]),
         StatefulShellBranch(routes: <RouteBase>[
           GoRoute(path: '/explore', builder: (context, state) => const _TabBack(child: ExploreScreen())),
@@ -339,6 +340,10 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
     GoRoute(
       path: '/settings',
       builder: (context, state) => const _Protected(child: SettingsScreen()),
+    ),
+    GoRoute(
+      path: '/care/self',
+      builder: (context, state) => const _Protected(child: CareScreen()),
     ),
     GoRoute(
       path: '/prayer-times',
