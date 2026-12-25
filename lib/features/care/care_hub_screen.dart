@@ -18,7 +18,7 @@ class CareHubScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.glowColors;
     return GlowPage(
-      title: context.tr('chTitle'),
+      title: context.tr('rcTitle'),
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -28,7 +28,7 @@ class CareHubScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: GlowSpace.md),
                 child: Text(
-                  context.tr('chSubtitle'),
+                  context.tr('rcSubtitle'),
                   style: TextStyle(color: c.onSurfaceVariant, fontSize: GlowType.secondary, height: 1.5),
                 ),
               ),
@@ -62,7 +62,7 @@ class CareHubScreen extends StatelessWidget {
                     icon: Icons.spa,
                     tone: GlowDomain.care.tone(c),
                     title: context.tr('sectionCare'),
-                    subtitle: context.tr('chSelfSub'),
+                    subtitle: context.tr('rcSelfSub'),
                     onTap: () => openRoute(context, '/care/self'),
                   ),
                 ],
