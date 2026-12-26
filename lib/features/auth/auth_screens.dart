@@ -319,6 +319,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final _confirm = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _busy = false;
+  bool _adult = false;
   String? _error;
 
   @override
@@ -332,6 +333,10 @@ class _SignupScreenState extends State<SignupScreen> {
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!_adult) {
+      setState(() => _error = context.tr('ageConfirmRequired'));
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -412,6 +417,18 @@ class _SignupScreenState extends State<SignupScreen> {
                     validator: (value) =>
                         value != _password.text ? context.tr('pinMismatch') : null,
                   ),
+                  const SizedBox(height: 8),
+                  CheckboxListTile(
+                    key: const Key('signup-age-confirm'),
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _adult,
+                    onChanged: (v) => setState(() {
+                      _adult = v ?? false;
+                      if (_adult) _error = null;
+                    }),
+                    title: Text(context.tr('ageConfirm'), style: const TextStyle(fontSize: GlowType.secondary)),
+                  ),
                   if (_error != null) ...<Widget>[
                     const SizedBox(height: 12),
                     Text(_error!, style: TextStyle(color: c.danger, fontSize: GlowType.secondary)),
@@ -431,8 +448,9 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
                       Text(context.tr('haveAccount'), style: TextStyle(color: c.onSurfaceVariant)),
                       TextButton(

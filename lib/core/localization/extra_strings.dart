@@ -92,6 +92,8 @@ const Map<String, Map<String, String>> extraStrings = <String, Map<String, Strin
     'noAccount': 'ليس لديك حساب؟',
     'passwordHint': '٦ أحرف على الأقل',
     'nameHint': 'اسمك كما تحبين أن يظهر',
+    'ageConfirm': 'أؤكد أن عمري 18 سنة أو أكثر',
+    'ageConfirmRequired': 'غلوارا مخصص لمن بلغن 18 سنة فأكثر. أكّدي ذلك للمتابعة.',
     'accountLocalNote': 'هذا حساب محلي على هذا الجهاز. المزامنة بين الأجهزة غير مفعّلة بعد، وبياناتك لا تُرسل إلى أي خادم.',
     'loginRequired': 'سجّلي الدخول للمتابعة.',
 
@@ -1283,6 +1285,8 @@ const Map<String, Map<String, String>> extraStrings = <String, Map<String, Strin
     'noAccount': "Don't have an account?",
     'passwordHint': 'At least 6 characters',
     'nameHint': 'The name you want to see',
+    'ageConfirm': 'I confirm I am 18 or older',
+    'ageConfirmRequired': 'Glowara is for women aged 18 and over. Please confirm to continue.',
     'accountLocalNote': 'This is a local account on this device. Cross-device sync is not enabled yet, and your data is not sent to any server.',
     'loginRequired': 'Please log in to continue.',
 
