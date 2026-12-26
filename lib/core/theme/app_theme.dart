@@ -24,6 +24,12 @@ class GlowRadius {
 }
 
 /// لوحات الألوان والثيمات المتاحة في التطبيق.
+/// يمنع حزمة `google_fonts` من جلب أي خط من الإنترنت: تستخدم فقط الملفات المضمَّنة في الأصول.
+/// تُستدعى مرة عند بدء التطبيق (قبل أول بناء للواجهة).
+void configureFonts() {
+  GoogleFonts.config.allowRuntimeFetching = false;
+}
+
 class AppThemes {
   AppThemes._();
 
@@ -36,9 +42,9 @@ class AppThemes {
   /// بناء ThemeData من لوحة وسطوع ولغة.
   ///
   /// [locale] يحدد الخط: Tajawal للعربية وPlus Jakarta Sans للإنجليزية.
-  /// الخطوط تُجلب عبر `google_fonts` عند أول استخدام وتُخزَّن محليًا، وإلى أن
-  /// تصل (أو دون إنترنت) يُعرض خط النظام. مرّري [webFonts] = false لتعطيل ذلك
-  /// (الاختبارات).
+  /// الخطان **مضمَّنان في التطبيق** (`assets/google_fonts/`، بترخيص SIL OFL) ويعملان دون
+  /// إنترنت ودون أي اتصال بـGoogle: انظر [configureFonts]. مرّري [webFonts] = false لتعطيل
+  /// تطبيق الخطوط (الاختبارات).
   static ThemeData material(
     String paletteId,
     Brightness brightness, {
