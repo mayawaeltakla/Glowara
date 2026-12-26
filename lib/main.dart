@@ -16,12 +16,15 @@ import 'package:glowara/core/repositories/worship_repository.dart';
 import 'package:glowara/core/security/privacy_service.dart';
 import 'package:glowara/core/services/notification_service.dart';
 import 'package:glowara/core/state/app_state.dart';
+import 'package:glowara/core/theme/app_theme.dart';
 import 'package:glowara/core/utils/app_log.dart';
 import 'package:glowara/core/widgets/glow_splash.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // الخطوط مضمَّنة في التطبيق: لا جلب من الإنترنت.
+  configureFonts();
   // تظهر شاشة البداية فورًا، وتُهيَّأ قاعدة البيانات خلفها.
   runApp(const GlowBootstrap(init: _initApp));
 }

@@ -26,8 +26,8 @@ dependencies:
   cryptography: ^2.7.0
   http: ^1.2.2
   go_router: ^13.2.0
-  # خطوط Tajawal وPlus Jakarta Sans: تُجلب عند أول استخدام وتُخزَّن محليًا،
-  # ويُعرض خط النظام إلى أن تصل أو دون إنترنت.
+  # خطوط Tajawal وPlus Jakarta Sans: مضمَّنة في assets/google_fonts (ترخيص OFL)
+  # وتُستخدم دون أي جلب من الإنترنت (انظر configureFonts).
   google_fonts: ^6.2.1
   # تذكيرات محلية مجدولة (أذكار، أدعية، ماء). لا تعمل على الويب.
   flutter_local_notifications: 17.2.4
