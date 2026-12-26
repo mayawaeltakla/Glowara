@@ -1,0 +1,24 @@
+name: Fetch app fonts (one-off data job)
+
+# يعمل مرة عند دفع الفرع data/fonts-fetch فقط، ولا يُدمج في main. لا أسرار.
+on:
+  push:
+    branches: [data/fonts-fetch]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch fonts
+        run: python3 tool/fetch_fonts.py
+      - name: Commit the font files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/google_fonts
+          git commit -m "Add bundled fonts fetched from their official repositories"
+          git push
