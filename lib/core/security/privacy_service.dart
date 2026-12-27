@@ -15,6 +15,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:glowara/core/db/local_database.dart';
 import 'package:glowara/core/security/password_hasher.dart';
+import 'package:glowara/core/utils/app_log.dart';
 
 class PrivacyService {
   PrivacyService(
@@ -53,7 +54,7 @@ class PrivacyService {
       throw ArgumentError('PIN must be at least $minLength characters');
     }
     final salt = PasswordHasher.randomBytes(PasswordHasher.saltLength);
-    final hash = PasswordHasher.pbkdf2(pin, salt, _iterations);
+    final hash = await PasswordHasher.pbkdf2Async(pin, salt, _iterations);
     await _db.setSetting(_saltKey, base64Encode(salt));
     await _db.setSetting(_hashKey, base64Encode(hash));
     await _db.setSetting(_iterationsKey, _iterations);
@@ -83,9 +84,16 @@ class PrivacyService {
     final bool matches;
     if (version == _currentVersion) {
       final stored = _asInt(await _db.getSetting(_iterationsKey)) ?? _iterations;
-      final derived = base64Encode(
-        PasswordHasher.pbkdf2(pin, base64Decode(salt), stored),
-      );
+      final String derived;
+      try {
+        derived = base64Encode(
+          await PasswordHasher.pbkdf2Async(pin, base64Decode(salt), stored),
+        );
+      } catch (e, st) {
+        // تعذّر الاشتقاق (بيانات تالفة مثلًا): لا يُعدّ ذلك محاولة خاطئة من المستخدمة.
+        logError('PrivacyService.verifyPin', e, st);
+        return false;
+      }
       matches = PasswordHasher.constantTimeEqualsString(derived, hash);
     } else {
       matches = PasswordHasher.constantTimeEqualsString(

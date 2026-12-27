@@ -9,6 +9,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show compute;
 
 class PasswordHasher {
   PasswordHasher._();
@@ -63,6 +64,32 @@ class PasswordHasher {
     return Uint8List.fromList(output.sublist(0, length));
   }
 
+  /// نفس [pbkdf2] تمامًا (الخوارزمية والترميز والمخرجات بايت ببايت) لكنها تعمل
+  /// في isolate منفصل عبر `compute` على Android وبقية المنصات الأصلية، فلا
+  /// تُجمّد الواجهة أثناء الاشتقاق.
+  ///
+  /// على **الويب** لا توجد isolates حقيقية: `compute` ينفّذ الدالة على خيط
+  /// التنفيذ الحالي نفسه، فلا تحسّن هنا هناك.
+  ///
+  /// تنتقل أي استثناءات إلى المستدعي (مثل [ArgumentError] لعدد دورات غير صالح).
+  /// لا تُسجَّل كلمة المرور ولا الملح ولا الناتج في أي مكان.
+  static Future<Uint8List> pbkdf2Async(
+    String password,
+    List<int> salt,
+    int iterations, {
+    int length = hashLength,
+  }) {
+    if (iterations < 1) {
+      return Future<Uint8List>.error(
+        ArgumentError.value(iterations, 'iterations', 'must be >= 1'),
+      );
+    }
+    return compute<_Pbkdf2Job, Uint8List>(
+      _runPbkdf2,
+      _Pbkdf2Job(password, Uint8List.fromList(salt), iterations, length),
+    );
+  }
+
   /// مقارنة بزمن ثابت: لا يتوقف الفحص عند أول اختلاف.
   static bool constantTimeEquals(List<int> a, List<int> b) {
     var diff = a.length ^ b.length;
@@ -77,3 +104,17 @@ class PasswordHasher {
   static bool constantTimeEqualsString(String a, String b) =>
       constantTimeEquals(utf8.encode(a), utf8.encode(b));
 }
+
+/// بيانات الاشتقاق فقط (نصوص وأرقام وبايتات)، دون أي حالة واجهة أو خدمات.
+class _Pbkdf2Job {
+  const _Pbkdf2Job(this.password, this.salt, this.iterations, this.length);
+
+  final String password;
+  final Uint8List salt;
+  final int iterations;
+  final int length;
+}
+
+/// دالة من المستوى الأعلى كي يقبلها `compute` (لا تلتقط شيئًا).
+Uint8List _runPbkdf2(_Pbkdf2Job job) =>
+    PasswordHasher.pbkdf2(job.password, job.salt, job.iterations, length: job.length);

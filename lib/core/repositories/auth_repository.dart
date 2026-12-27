@@ -5,6 +5,7 @@
 library glowara.repositories.auth;
 
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:glowara/core/db/local_database.dart';
 import 'package:glowara/core/models/app_models.dart';
@@ -62,7 +63,13 @@ class AuthRepository {
     }
 
     final salt = PasswordHasher.randomBytes(PasswordHasher.saltLength);
-    final hash = PasswordHasher.pbkdf2(password, salt, _iterations);
+    final Uint8List hash;
+    try {
+      hash = await PasswordHasher.pbkdf2Async(password, salt, _iterations);
+    } catch (e, st) {
+      logError('AuthRepository.register', e, st);
+      return const AuthResult(ok: false, error: 'register_failed');
+    }
     final now = DateTime.now();
     final id = uniqueId();
     const language = 'ar';
@@ -100,7 +107,7 @@ class AuthRepository {
       final salt = base64Decode(record['salt'] as String);
       final expected = record['hash'] as String;
       final iterations = (record['iterations'] as num?)?.toInt() ?? _iterations;
-      final actual = base64Encode(PasswordHasher.pbkdf2(password, salt, iterations));
+      final actual = base64Encode(await PasswordHasher.pbkdf2Async(password, salt, iterations));
       if (!PasswordHasher.constantTimeEqualsString(actual, expected)) {
         return const AuthResult(ok: false, error: 'wrong_password');
       }
@@ -151,7 +158,7 @@ class AuthRepository {
 
   Future<void> _upgradeHash(Map<String, dynamic> record, String password) async {
     final salt = PasswordHasher.randomBytes(PasswordHasher.saltLength);
-    final hash = PasswordHasher.pbkdf2(password, salt, _iterations);
+    final hash = await PasswordHasher.pbkdf2Async(password, salt, _iterations);
     await _db.put(_users, record['id'] as String, <String, dynamic>{
       ...record,
       'salt': base64Encode(salt),
