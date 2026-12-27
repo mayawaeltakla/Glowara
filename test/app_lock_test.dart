@@ -143,6 +143,22 @@ void main() {
     expect(find.byKey(const Key('home')), findsOneWidget);
   });
 
+  testWidgets('an internal PIN derivation error is not shown as a wrong PIN nor counted', (tester) async {
+    _t = DateTime(2026, 12, 14, 10);
+    final state = (await tester.runAsync(_state))!;
+    await _enable(tester, state);
+    await tester.runAsync(() => state.db.setSetting('pin_iterations', 0)); // اشتقاق يفشل
+    await _pump(tester, state);
+
+    await _unlock(tester, '1234');
+    expect(find.byKey(const Key('al-pin')), findsOneWidget);
+    expect(find.text('تعذّر التحقق من الرمز الآن. حاولي مرة أخرى.'), findsOneWidget);
+    expect(find.text('الرمز غير صحيح.'), findsNothing);
+    expect(await tester.runAsync(() => state.db.getSetting('pin_failed')), isNull);
+    // الزر ما زال قابلًا للاستخدام (لا حالة تحميل دائمة).
+    expect(tester.widget<FilledButton>(find.byKey(const Key('al-unlock'))).onPressed, isNotNull);
+  });
+
   testWidgets('short absence does not lock; long absence does', (tester) async {
     _t = DateTime(2026, 12, 14, 10);
     final state = (await tester.runAsync(_state))!;

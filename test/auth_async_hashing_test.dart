@@ -73,6 +73,50 @@ void main() {
       expect((await current.login(email: 'a@b.co', password: 'secret1')).ok, isTrue);
     });
 
+    test('if the hash upgrade fails the user still logs in and the old hash is kept', () async {
+      await AuthRepository(db, iterations: 5).register(email: 'a@b.co', password: 'secret1', name: '');
+      final before = await userRecord();
+
+      // اشتقاق يفشل فقط عند طلب العدد الجديد (الترقية)، ويعمل للتحقق القديم.
+      final flaky = AuthRepository(
+        db,
+        iterations: 20,
+        derive: (password, salt, iterations) async {
+          if (iterations == 20) throw StateError('upgrade failed');
+          return PasswordHasher.pbkdf2Async(password, salt, iterations);
+        },
+      );
+      final result = await flaky.login(email: 'a@b.co', password: 'secret1');
+      expect(result.ok, isTrue);
+      expect(result.user, isNotNull);
+
+      final after = await userRecord();
+      expect(after['hash'], before['hash']);
+      expect(after['salt'], before['salt']);
+      expect(after['iterations'], 5);
+
+      // وفي الدخول التالي تنجح الترقية.
+      await flaky.logout();
+      final healthy = AuthRepository(db, iterations: 20);
+      expect((await healthy.login(email: 'a@b.co', password: 'secret1')).ok, isTrue);
+      expect((await userRecord())['iterations'], 20);
+    });
+
+    test('a wrong password is still refused when the upgrade path is broken', () async {
+      await AuthRepository(db, iterations: 5).register(email: 'a@b.co', password: 'secret1', name: '');
+      final flaky = AuthRepository(
+        db,
+        iterations: 20,
+        derive: (password, salt, iterations) async {
+          if (iterations == 20) throw StateError('upgrade failed');
+          return PasswordHasher.pbkdf2Async(password, salt, iterations);
+        },
+      );
+      final result = await flaky.login(email: 'a@b.co', password: 'secret2');
+      expect(result.ok, isFalse);
+      expect(result.error, 'wrong_password');
+    });
+
     test('a hashing failure on register becomes a result, stores nothing', () async {
       final auth = AuthRepository(db, iterations: 0);
       final result = await auth.register(email: 'a@b.co', password: 'secret1', name: '');
@@ -114,6 +158,17 @@ void main() {
       expect(await privacy.verifyPin('1234'), isFalse);
       expect(await db.getSetting('pin_failed'), isNull);
       expect(await privacy.lockRemaining(), Duration.zero);
+    });
+
+    test('verifyPinDetailed tells a derivation error apart from a wrong PIN', () async {
+      final privacy = PrivacyService(db, iterations: 10);
+      await privacy.setPin('1234');
+      expect(await privacy.verifyPinDetailed('0000'), PinCheck.wrong);
+      expect(await db.getSetting('pin_failed'), 1);
+      expect(await privacy.verifyPinDetailed('1234'), PinCheck.ok);
+      await db.setSetting('pin_iterations', 0);
+      expect(await privacy.verifyPinDetailed('1234'), PinCheck.error);
+      expect(await db.getSetting('pin_failed'), isNull); // لم يُحتسب خطأً، وتصفّر العدّاد سابقًا.
     });
   });
 }
