@@ -140,10 +140,18 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-      expect(find.text(language == 'ar' ? 'إشراقة يومك' : 'Your day’s glow'), findsOneWidget);
       // أيقونة تبديل إنجاز المهمة ظاهرة، والبيانات المحمّلة حقيقية.
       // نسبة التوازن: مهمة من اثنتين + ماء 750 من 2000 → متوسط ≈ 44%.
+      // (يظهر بعد بطاقة المراجعة الأسبوعية إن وُجدت، فنمرّر إليه أيضًا.)
+      await tester.scrollUntilVisible(find.textContaining('%'), 200,
+          scrollable: find.byType(Scrollable).first);
       expect(find.textContaining('%'), findsWidgets);
+      // القائمة كسولة، وفي أول يومين من الأسبوع تظهر بطاقة المراجعة الأسبوعية فوق
+      // العنوان (يعتمد ذلك على تاريخ اليوم الحقيقي). لذلك نمرّر إلى العنوان بدل
+      // افتراض أنه مبنيّ منذ البداية، وإلا فشل الاختبار يومي الأحد والاثنين.
+      await tester.scrollUntilVisible(find.text(language == 'ar' ? 'إشراقة يومك' : 'Your day’s glow'), 200,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.text(language == 'ar' ? 'إشراقة يومك' : 'Your day’s glow'), findsOneWidget);
       // القائمة كسولة: نمرّر حتى تظهر المهمة (وهذا يختبر بقية الصفحة أيضًا).
       await tester.scrollUntilVisible(find.text('Call the clinic'), 200,
           scrollable: find.byType(Scrollable).first);
