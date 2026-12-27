@@ -95,6 +95,8 @@ Future<void> _openJournalsTab(WidgetTester tester) async {
 Future<void> _unlock(WidgetTester tester) async {
   await tester.enterText(find.byType(TextField), '1234');
   await tester.tap(find.byType(FilledButton));
+  // التحقق من الـPIN صار في isolate: ننتظر وقتًا حقيقيًا (خارج الساعة الوهمية).
+  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 800)));
   await _settle(tester);
 }
 
