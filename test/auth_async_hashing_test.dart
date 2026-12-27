@@ -9,6 +9,10 @@ import 'package:glowara/core/security/privacy_service.dart';
 import 'support/test_db.dart';
 
 /// الاشتقاق صار في isolate، لكن صيغة التخزين وسلوك الدخول والـPIN كما كانا.
+// كلمة مرور وهمية للاختبار فقط.
+const String _arabicPw = 'كلمة مرور عربية'; // secret-scan: allow
+const String _arabicPwTypo = 'كلمة مرور عربيه'; // secret-scan: allow
+
 void main() {
   late LocalDatabase db;
 
@@ -25,26 +29,26 @@ void main() {
   group('AuthRepository', () {
     test('stored record keeps the same format and equals the synchronous derivation', () async {
       final auth = AuthRepository(db, iterations: 25);
-      final result = await auth.register(email: 'a@b.co', password: 'كلمة مرور عربية', name: '');
+      final result = await auth.register(email: 'a@b.co', password: _arabicPw, name: '');
       expect(result.ok, isTrue);
 
       final record = await userRecord();
       expect(record['iterations'], 25);
       final salt = base64Decode(record['salt']! as String);
       expect(salt.length, PasswordHasher.saltLength);
-      final expected = base64Encode(PasswordHasher.pbkdf2('كلمة مرور عربية', salt, 25));
+      final expected = base64Encode(PasswordHasher.pbkdf2(_arabicPw, salt, 25));
       expect(record['hash'], expected);
       expect(base64Decode(record['hash']! as String).length, PasswordHasher.hashLength);
     });
 
     test('Arabic password: right one logs in, wrong one does not', () async {
       final auth = AuthRepository(db, iterations: 10);
-      await auth.register(email: 'a@b.co', password: 'كلمة مرور عربية', name: '');
+      await auth.register(email: 'a@b.co', password: _arabicPw, name: '');
       await auth.logout();
 
-      expect((await auth.login(email: 'a@b.co', password: 'كلمة مرور عربية')).ok, isTrue);
+      expect((await auth.login(email: 'a@b.co', password: _arabicPw)).ok, isTrue);
       await auth.logout();
-      final wrong = await auth.login(email: 'a@b.co', password: 'كلمة مرور عربيه');
+      final wrong = await auth.login(email: 'a@b.co', password: _arabicPwTypo);
       expect(wrong.ok, isFalse);
       expect(wrong.error, 'wrong_password');
     });
