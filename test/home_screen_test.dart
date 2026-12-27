@@ -143,7 +143,7 @@ void main() {
       // أيقونة تبديل إنجاز المهمة ظاهرة، والبيانات المحمّلة حقيقية.
       // نسبة التوازن: مهمة من اثنتين + ماء 750 من 2000 → متوسط ≈ 44%.
       // (يظهر بعد بطاقة المراجعة الأسبوعية إن وُجدت، فنمرّر إليه أيضًا.)
-      await tester.scrollUntilVisible(find.textContaining('%').first, 200,
+      await tester.scrollUntilVisible(find.textContaining('%'), 200,
           scrollable: find.byType(Scrollable).first);
       expect(find.textContaining('%'), findsWidgets);
       // القائمة كسولة، وفي أول يومين من الأسبوع تظهر بطاقة المراجعة الأسبوعية فوق
