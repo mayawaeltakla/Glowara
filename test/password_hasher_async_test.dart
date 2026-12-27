@@ -51,7 +51,7 @@ void main() {
   });
 
   group('async equals sync, byte for byte', () {
-    const passwords = <String>['', 'a', 'secret1', 'كلمة المرور', 'مرحبا 123 !@#', 'x' * 200];
+    final passwords = <String>['', 'a', 'secret1', 'كلمة المرور', 'مرحبا 123 !@#', 'x' * 200];
     for (final password in passwords) {
       test('password of ${password.length} chars', () async {
         final s = Uint8List.fromList(List<int>.generate(16, (i) => i * 7 % 256));
