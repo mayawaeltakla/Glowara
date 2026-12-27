@@ -7,6 +7,8 @@ library glowara.repositories.auth;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'package:glowara/core/db/local_database.dart';
 import 'package:glowara/core/models/app_models.dart';
 import 'package:glowara/core/security/password_hasher.dart';
