@@ -112,7 +112,7 @@ void main() {
           return PasswordHasher.pbkdf2Async(password, salt, iterations);
         },
       );
-      final result = await flaky.login(email: 'a@b.co', password: 'secret2');
+      final result = await flaky.login(email: 'a@b.co', password: 'secret2'); // secret-scan: allow
       expect(result.ok, isFalse);
       expect(result.error, 'wrong_password');
     });
