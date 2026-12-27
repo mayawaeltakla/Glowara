@@ -92,9 +92,12 @@ Future<void> _enable(WidgetTester tester, AppState state) => tester.runAsync(() 
 
 Future<void> _unlock(WidgetTester tester, String pin) async {
   await tester.enterText(find.byKey(const Key('al-pin')), pin);
-  await tester.tap(find.byKey(const Key('al-unlock')));
-  // التحقق من الـPIN صار في isolate: ننتظر وقتًا حقيقيًا (خارج الساعة الوهمية).
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 800)));
+  // التحقق من الـPIN صار في isolate: نضغط وننتظر داخل runAsync (وقت حقيقي،
+  // لا الساعة الوهمية) كي يُنشأ الـisolate ويكتمل.
+  await tester.runAsync(() async {
+    await tester.tap(find.byKey(const Key('al-unlock')));
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+  });
   await _settle(tester);
 }
 
