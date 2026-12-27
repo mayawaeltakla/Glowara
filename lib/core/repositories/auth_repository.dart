@@ -5,6 +5,9 @@
 library glowara.repositories.auth;
 
 import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:glowara/core/db/local_database.dart';
 import 'package:glowara/core/models/app_models.dart';
@@ -22,10 +25,13 @@ class AuthRepository {
   AuthRepository(
     this._db, {
     int iterations = PasswordHasher.currentIterations,
-  }) : _iterations = iterations;
+    @visibleForTesting Future<Uint8List> Function(String password, List<int> salt, int iterations)? derive,
+  })  : _iterations = iterations,
+        _derive = derive ?? PasswordHasher.pbkdf2Async;
 
   final LocalDatabase _db;
   final int _iterations;
+  final Future<Uint8List> Function(String password, List<int> salt, int iterations) _derive;
 
   static const String _users = 'users';
   static const String _currentUserKey = 'current_user';
@@ -62,7 +68,13 @@ class AuthRepository {
     }
 
     final salt = PasswordHasher.randomBytes(PasswordHasher.saltLength);
-    final hash = PasswordHasher.pbkdf2(password, salt, _iterations);
+    final Uint8List hash;
+    try {
+      hash = await _derive(password, salt, _iterations);
+    } catch (e, st) {
+      logError('AuthRepository.register', e, st);
+      return const AuthResult(ok: false, error: 'register_failed');
+    }
     final now = DateTime.now();
     final id = uniqueId();
     const language = 'ar';
@@ -100,14 +112,21 @@ class AuthRepository {
       final salt = base64Decode(record['salt'] as String);
       final expected = record['hash'] as String;
       final iterations = (record['iterations'] as num?)?.toInt() ?? _iterations;
-      final actual = base64Encode(PasswordHasher.pbkdf2(password, salt, iterations));
+      final actual = base64Encode(await _derive(password, salt, iterations));
       if (!PasswordHasher.constantTimeEqualsString(actual, expected)) {
         return const AuthResult(ok: false, error: 'wrong_password');
       }
 
       // ترقية التجزئة القديمة إلى العدد الحالي من الدورات بعد نجاح الدخول.
+      // الترقية «بأفضل جهد»: إن فشلت يبقى التجزئة القديمة الصحيحة كما هي
+      // (لا يُكتب شيء قبل نجاح الاشتقاق) وتُعاد المحاولة في الدخول التالي،
+      // ولا تُمنع المستخدمة من الدخول.
       if (iterations < _iterations) {
-        await _upgradeHash(record, password);
+        try {
+          await _upgradeHash(record, password);
+        } catch (e, st) {
+          logError('AuthRepository.upgradeHash', e, st);
+        }
       }
 
       final user = AppUser(
@@ -151,7 +170,7 @@ class AuthRepository {
 
   Future<void> _upgradeHash(Map<String, dynamic> record, String password) async {
     final salt = PasswordHasher.randomBytes(PasswordHasher.saltLength);
-    final hash = PasswordHasher.pbkdf2(password, salt, _iterations);
+    final hash = await _derive(password, salt, _iterations);
     await _db.put(_users, record['id'] as String, <String, dynamic>{
       ...record,
       'salt': base64Encode(salt),

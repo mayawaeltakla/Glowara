@@ -278,11 +278,18 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> verifyPin(String pin) => privacy.verifyPin(pin);
+  PinCheck _lastPinCheck = PinCheck.ok;
+
+  Future<bool> verifyPin(String pin) async {
+    _lastPinCheck = await privacy.verifyPinDetailed(pin);
+    return _lastPinCheck == PinCheck.ok;
+  }
 
   /// مفتاح رسالة الخطأ المناسبة بعد فشل التحقق من الرمز:
   /// `pinLocked` أثناء القفل المؤقت، وإلا `wrongPin`.
   Future<String> pinFailureMessageKey() async {
+    // عطل داخلي في الاشتقاق: ليس «رمزًا خاطئًا» ولم يُحتسب محاولة.
+    if (_lastPinCheck == PinCheck.error) return 'pinCheckError';
     final remaining = await privacy.lockRemaining();
     return remaining > Duration.zero ? 'pinLocked' : 'wrongPin';
   }

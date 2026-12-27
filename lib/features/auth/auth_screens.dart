@@ -21,6 +21,8 @@ String? authErrorText(BuildContext context, String? code) {
       return context.tr('accountNotFound');
     case 'wrong_password':
       return context.tr('wrongPassword');
+    case 'register_failed':
+      return context.tr('registerFailed');
     case 'login_failed':
     default:
       return context.tr('loginFailed');

@@ -15,6 +15,10 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:glowara/core/db/local_database.dart';
 import 'package:glowara/core/security/password_hasher.dart';
+import 'package:glowara/core/utils/app_log.dart';
+
+/// نتيجة فحص الرمز. [error] = عطل داخلي في الاشتقاق، وليس خطأ من المستخدمة.
+enum PinCheck { ok, wrong, locked, error }
 
 class PrivacyService {
   PrivacyService(
@@ -53,7 +57,7 @@ class PrivacyService {
       throw ArgumentError('PIN must be at least $minLength characters');
     }
     final salt = PasswordHasher.randomBytes(PasswordHasher.saltLength);
-    final hash = PasswordHasher.pbkdf2(pin, salt, _iterations);
+    final hash = await PasswordHasher.pbkdf2Async(pin, salt, _iterations);
     await _db.setSetting(_saltKey, base64Encode(salt));
     await _db.setSetting(_hashKey, base64Encode(hash));
     await _db.setSetting(_iterationsKey, _iterations);
@@ -72,20 +76,31 @@ class PrivacyService {
   }
 
   /// يتحقق من الرمز. يعيد false أثناء القفل المؤقت دون فحص الرمز.
-  Future<bool> verifyPin(String pin) async {
-    if (await lockRemaining() > Duration.zero) return false;
+  Future<bool> verifyPin(String pin) async => (await verifyPinDetailed(pin)) == PinCheck.ok;
+
+  /// كـ[verifyPin] لكنها تفرّق بين الرمز الخاطئ و«العطل الداخلي في الاشتقاق»
+  /// ([PinCheck.error]) الذي لا يُحتسب محاولة خاطئة ولا يُعرض كـ«الرمز غير صحيح».
+  Future<PinCheck> verifyPinDetailed(String pin) async {
+    if (await lockRemaining() > Duration.zero) return PinCheck.locked;
 
     final hash = await _db.getSetting(_hashKey);
     final salt = await _db.getSetting(_saltKey);
-    if (hash is! String || salt is! String) return false;
+    if (hash is! String || salt is! String) return PinCheck.wrong;
 
     final version = _asInt(await _db.getSetting(_versionKey));
     final bool matches;
     if (version == _currentVersion) {
       final stored = _asInt(await _db.getSetting(_iterationsKey)) ?? _iterations;
-      final derived = base64Encode(
-        PasswordHasher.pbkdf2(pin, base64Decode(salt), stored),
-      );
+      final String derived;
+      try {
+        derived = base64Encode(
+          await PasswordHasher.pbkdf2Async(pin, base64Decode(salt), stored),
+        );
+      } catch (e, st) {
+        // تعذّر الاشتقاق (بيانات تالفة مثلًا): لا يُعدّ ذلك محاولة خاطئة من المستخدمة.
+        logError('PrivacyService.verifyPin', e, st);
+        return PinCheck.error;
+      }
       matches = PasswordHasher.constantTimeEqualsString(derived, hash);
     } else {
       matches = PasswordHasher.constantTimeEqualsString(
@@ -96,15 +111,21 @@ class PrivacyService {
 
     if (!matches) {
       await _registerFailure();
-      return false;
+      return PinCheck.wrong;
     }
 
     if (version != _currentVersion) {
-      await setPin(pin); // ترقية الصيغة القديمة (وتصفير العدّاد).
+      try {
+        await setPin(pin); // ترقية الصيغة القديمة (وتصفير العدّاد).
+      } catch (e, st) {
+        // الرمز صحيح: لا نمنع الدخول بسبب فشل الترقية، وتبقى الصيغة القديمة.
+        logError('PrivacyService.upgradePin', e, st);
+        await _clearAttempts();
+      }
     } else {
       await _clearAttempts();
     }
-    return true;
+    return PinCheck.ok;
   }
 
   Future<void> removePin() async {

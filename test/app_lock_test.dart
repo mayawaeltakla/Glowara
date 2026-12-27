@@ -92,7 +92,12 @@ Future<void> _enable(WidgetTester tester, AppState state) => tester.runAsync(() 
 
 Future<void> _unlock(WidgetTester tester, String pin) async {
   await tester.enterText(find.byKey(const Key('al-pin')), pin);
-  await tester.tap(find.byKey(const Key('al-unlock')));
+  // التحقق من الـPIN صار في isolate: نضغط وننتظر داخل runAsync (وقت حقيقي،
+  // لا الساعة الوهمية) كي يُنشأ الـisolate ويكتمل.
+  await tester.runAsync(() async {
+    await tester.tap(find.byKey(const Key('al-unlock')));
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+  });
   await _settle(tester);
 }
 
@@ -136,6 +141,22 @@ void main() {
     await _unlock(tester, '1234');
     expect(find.byKey(const Key('al-pin')), findsNothing);
     expect(find.byKey(const Key('home')), findsOneWidget);
+  });
+
+  testWidgets('an internal PIN derivation error is not shown as a wrong PIN nor counted', (tester) async {
+    _t = DateTime(2026, 12, 14, 10);
+    final state = (await tester.runAsync(_state))!;
+    await _enable(tester, state);
+    await tester.runAsync(() => state.db.setSetting('pin_iterations', 0)); // اشتقاق يفشل
+    await _pump(tester, state);
+
+    await _unlock(tester, '1234');
+    expect(find.byKey(const Key('al-pin')), findsOneWidget);
+    expect(find.text('تعذّر التحقق من الرمز الآن. حاولي مرة أخرى.'), findsOneWidget);
+    expect(find.text('الرمز غير صحيح.'), findsNothing);
+    expect(await tester.runAsync(() => state.db.getSetting('pin_failed')), isNull);
+    // الزر ما زال قابلًا للاستخدام (لا حالة تحميل دائمة).
+    expect(tester.widget<FilledButton>(find.byKey(const Key('al-unlock'))).onPressed, isNotNull);
   });
 
   testWidgets('short absence does not lock; long absence does', (tester) async {
