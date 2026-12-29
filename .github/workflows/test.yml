@@ -21,6 +21,17 @@ jobs:
       - name: Check no sensitive files are tracked
         run: python3 tool/check_no_secrets.py
 
+      - name: Set up Java (keytool for the signing tests)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Test release-signing tools (fingerprint checks)
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 -m unittest discover -s tool/tests -v
+
       - name: Test the assistant proxy (Node, no network)
         run: node --test tool/assistant-proxy/test/proxy.test.mjs
 

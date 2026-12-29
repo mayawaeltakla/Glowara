@@ -13,10 +13,13 @@
 
 * ``GLOWARA_KEYSTORE_B64``: ملف keystore مشفّر Base64.
 * ``GLOWARA_STORE_PASSWORD`` و``GLOWARA_KEY_PASSWORD`` و``GLOWARA_KEY_ALIAS``.
+* ``GLOWARA_EXPECTED_SHA256``: بصمة SHA-256 المعتمدة لشهادة التوقيع (64 خانة hex،
+  وتُقبل مفصولة بنقطتين). إلزامية: تُرفض القيمة الفارغة وغير الصالحة وبصمة المفتاح
+  المكشوف، ويجب أن تطابق بصمة الـkeystore تمامًا قبل أي بناء.
 * ``GLOWARA_KEYSTORE_PATH``: مسار ملف مؤقت خارج المستودع (مثل ``$RUNNER_TEMP``)
   يُكتب إليه المفتاح بصلاحيات 600. يحذفه الـworkflow في خطوة ``if: always()``.
 
-اختياري: ``GLOWARA_EXPECTED_SHA256`` للتحقق من بصمة الشهادة.
+بعد البناء يتحقق ``verify_apk_certs.py`` من شهادة كل APK ناتج.
 
 لا تُكتب كلمات المرور في أي ملف ولا تُطبع في السجلات: يقرأها Gradle من البيئة.
 """
@@ -28,16 +31,20 @@ import subprocess
 import sys
 from pathlib import Path
 
-# بصمة المفتاح الذي نُشر في المستودع العام. مرفوضة دائمًا في وضع الإصدار.
-EXPOSED_SHA256 = (
-    '75:ED:C7:BF:2B:8F:41:84:4F:82:AF:CF:BE:B9:80:09:09:E3:20:A7:8F:A0:C6:FF:5C:52:70:FF:E1:A3:0F:05'
+from signing_fingerprint import (  # بصمة المفتاح المكشوف مرفوضة دائمًا في وضع الإصدار
+    EXPOSED_SHA256,
+    FingerprintError,
+    normalize_sha256,
+    require_expected,
 )
+
 APPLICATION_ID = 'com.glowara.app'
 REQUIRED = (
     'GLOWARA_KEYSTORE_B64',
     'GLOWARA_STORE_PASSWORD',
     'GLOWARA_KEY_PASSWORD',
     'GLOWARA_KEY_ALIAS',
+    'GLOWARA_EXPECTED_SHA256',
     'GLOWARA_KEYSTORE_PATH',
 )
 
@@ -51,10 +58,15 @@ def fail(message):
 
 
 def prepare_keystore():
-    """يتحقق من الأسرار ويكتب الـkeystore لملف مؤقت ويتحقق من بصمته."""
-    missing = [name for name in REQUIRED if not os.environ.get(name)]
+    """يتحقق من الأسرار ويكتب الـkeystore لملف مؤقت ويطابق بصمته مع المعتمدة."""
+    missing = [name for name in REQUIRED if not os.environ.get(name, '').strip()]
     if missing:
         fail('Release signing credentials are missing: ' + ', '.join(missing))
+    # صيغة البصمة المعتمدة تُفحص قبل كتابة أي ملف. لا تُطبع القيمة المُدخلة.
+    try:
+        expected = require_expected(os.environ['GLOWARA_EXPECTED_SHA256'])
+    except FingerprintError as error:
+        fail(f'GLOWARA_EXPECTED_SHA256 is invalid: {error}')
     path = Path(os.environ['GLOWARA_KEYSTORE_PATH']).resolve()
     if Path.cwd().resolve() in path.parents:
         fail('GLOWARA_KEYSTORE_PATH must be outside the repository checkout')
@@ -77,16 +89,18 @@ def prepare_keystore():
     )
     if result.returncode != 0:
         fail('keystore could not be opened with the given password and alias')
-    match = re.search(r'SHA256:\s*([0-9A-F:]{95})', result.stdout)
+    if 'trustedCertEntry' in result.stdout:
+        fail('the alias is a certificate-only entry and has no private key')
+    match = re.search(r'SHA-?256:\s*([0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){31})', result.stdout)
     if not match:
         fail('could not read the certificate fingerprint')
-    fingerprint = match.group(1)
+    fingerprint = normalize_sha256(match.group(1))
     if fingerprint == EXPOSED_SHA256:
         fail('this keystore is the publicly exposed Glowara key and must not be used')
-    expected = os.environ.get('GLOWARA_EXPECTED_SHA256', '').strip().upper()
-    if expected and expected != fingerprint:
-        fail('keystore fingerprint does not match GLOWARA_EXPECTED_SHA256')
-    print(f'Release certificate SHA-256: {fingerprint}')
+    if fingerprint != expected:
+        fail('keystore certificate fingerprint does not match GLOWARA_EXPECTED_SHA256 '
+             f'(keystore certificate SHA-256: {fingerprint})')
+    print(f'Release certificate SHA-256: {fingerprint} (matches GLOWARA_EXPECTED_SHA256)')
 
 
 def patch_gradle():
