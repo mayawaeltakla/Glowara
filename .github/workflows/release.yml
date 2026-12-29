@@ -5,8 +5,12 @@ name: Release Glowara (manual, guarded)
 #  - يتطلب كتابة PUBLISH في خانة التأكيد، ويعمل فقط إن كان المشغِّل مالكة المستودع.
 #  - بيئة "production-release" يجب أن يُفعَّل لها Required reviewers يدويًا من إعدادات
 #    المستودع (Settings > Environments). لا يُفترض أنها مفعّلة؛ لم يمكن التحقق منها آليًا.
-#  - يتطلب أسرار التوقيع. إن نقص أي سر يفشل قبل أي بناء.
-#  - يرفض المفتاح العلني القديم (انظر tool/apply_signing.py).
+#  - يتطلب أسرار التوقيع، ومنها GLOWARA_EXPECTED_SHA256 (بصمة الشهادة المعتمدة، SHA-256).
+#    إن نقص أي سر أو كانت البصمة فارغة/غير صالحة يفشل قبل أي بناء.
+#  - يقارن بصمة شهادة الـkeystore بالمعتمدة قبل التوقيع، ويرفض المفتاح العلني القديم
+#    (انظر tool/apply_signing.py).
+#  - بعد البناء يتحقق من شهادة كل APK مبني ومن النسختين المنشورتين بالبصمة المعتمدة
+#    (tool/verify_apk_certs.py). أي اختلاف أو فشل استخراج يوقف الإصدار قبل النشر.
 # لا يعمل عند دمج PR أو عند أي push.
 on:
   workflow_dispatch:
@@ -148,16 +152,13 @@ jobs:
       - name: Build signed Android APK
         run: flutter build apk --release --split-per-abi --split-debug-info=build/symbols
 
-      - name: Verify APK certificate is not the exposed key
+      - name: Verify every APK certificate matches the approved fingerprint
         run: |
           set -euo pipefail
-          apksigner=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
-          out=$("$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk)
-          echo "$out" | grep -i "SHA-256 digest" | head -1
-          if echo "$out" | tr -d ':' | grep -qi "75edc7bf2b8f41844f82afcfbeb9800909e320a78fa0c6ff5c5270ffe1a30f05"; then
-            echo "::error::APK is signed with the exposed key"
-            exit 1
-          fi
+          out=build/app/outputs/flutter-apk
+          test -f "$out/app-arm64-v8a-release.apk"
+          test -f "$out/app-armeabi-v7a-release.apk"
+          python3 tool/verify_apk_certs.py "$out"/app-*-release.apk
 
       - name: Publish release
         env:
@@ -168,6 +169,8 @@ jobs:
           out=build/app/outputs/flutter-apk
           cp "$out/app-arm64-v8a-release.apk" Glowara.apk
           cp "$out/app-armeabi-v7a-release.apk" Glowara-32bit.apk
+          # آخر بوابة: النسختان اللتان ستُرفعان فعليًا تُفحصان بالبصمة المعتمدة.
+          python3 tool/verify_apk_certs.py Glowara.apk Glowara-32bit.apk
           gh release create "$TAG" Glowara.apk Glowara-32bit.apk \
             --title "Glowara $TAG" --notes "Official signed build."
 

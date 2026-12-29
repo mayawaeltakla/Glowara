@@ -23,7 +23,7 @@ keytool -genkeypair -v -keystore glowara-release-2.jks -alias glowara -keyalg RS
 | `GLOWARA_STORE_PASSWORD` | كلمة مرور المخزن |
 | `GLOWARA_KEY_PASSWORD` | كلمة مرور المفتاح |
 | `GLOWARA_KEY_ALIAS` | `glowara` |
-| `GLOWARA_EXPECTED_SHA256` | بصمة SHA256 (اختياري لكنه مفيد) |
+| `GLOWARA_EXPECTED_SHA256` | بصمة SHA-256 للشهادة المعتمدة، **إلزامي**: بصيغة `AA:BB:...` أو 64 خانة متصلة (انظر `keytool -list -v`). الإصدار الرسمي يفشل إن غاب أو كان غير صالحًا أو لا يطابق شهادة المخزن |
 
 وفي نفس البيئة فعّلي **Required reviewers** وأضيفي نفسك.
 
@@ -33,9 +33,9 @@ keytool -genkeypair -v -keystore glowara-release-2.jks -alias glowara -keyalg RS
 - جرّبي نسخة التجربة (artifact من بناء `main`) على هاتفك.
 
 ## 5) الإصدار الرسمي (لا يُشغَّل إلا بأمرك)
-Actions ← «Release Glowara» ← Run workflow ← اكتبي `PUBLISH` ووسمًا جديدًا غير `latest`. راجعي البصمة المطبوعة في السجل وقارنيها ببصمتك.
+Actions ← «Release Glowara» ← Run workflow ← اكتبي `PUBLISH` ووسمًا جديدًا غير `latest`. يفشل المسار تلقائيًا إن غاب السرّ `GLOWARA_EXPECTED_SHA256` أو كان فارغًا أو غير صالح، أو إن اختلفت بصمة المخزن عنه، أو إن اختلفت شهادة أي APK مبني (arm64 وarmeabi-v7a وx86_64) أو أي من النسختين المنشورتين عن البصمة المعتمدة. راجعي مع ذلك البصمة المطبوعة في السجل.
 
 ## 6) بعدها
-حذف إصدار `latest` القديم (فيه APK بالمفتاح المكشوف) بعد أن تتأكد كل من ثبّتته من نقل بياناتها.
+ملفا APK أُزيلا من إصدار `latest` في 28 ديسمبر 2026 (بإفادة المالكة؛ تحققتُ في 29 ديسمبر أن قائمة ملفاته فارغة)، وبقي سجل الإصدار وملاحظاته. لا ينشر أي مسار الآن إلى `latest`.
 
-**ما لم يُجرَّب:** مسار الإصدار الرسمي لم يُشغَّل قط لأن الأسرار لم تكن موجودة.
+**ما لم يُجرَّب:** خطوات التحقق من البصمة في `release.yml` (`tool/verify_apk_certs.py` بـ`apksigner` حقيقي) لم تُشغَّل بعد؛ اختُبرت بـ`apksigner` وهمي و`keytool` حقيقي فقط. أول إصدار رسمي بعد هذا التغيير هو اختبارها الفعلي.
